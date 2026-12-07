@@ -55,10 +55,10 @@ main{padding:22px clamp(14px,3vw,36px) 80px}
   <button class="nav" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h7l2 2h9v10H3z"/></svg><span>Projects</span><em class="ct" id="ctProj">0</em></button>
   <button class="nav" data-studio="1" aria-label="Create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Create</span></button>
   <button class="newbtn" id="newProj">New project</button>
-  <div class="credits">Credits this month<b id="credNum">1,200</b><div class="meter"><span id="credBar" style="width:100%"></span></div></div>
+  <div class="credits"><span id="credLbl">Demo credits</span><b id="credNum">1,200</b><div class="meter"><span id="credBar" style="width:100%"></span></div></div>
 </nav>
 <main>
-<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,transparent);font-size:14px"><b>Demo preview.</b> Video generation is simulated here: real clips come at launch. <a href="/#early" style="color:inherit;font-weight:600;margin-left:auto">Get early access</a></div>
+<div id="modeBar" class="modebar" role="status"></div>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:none}
 .chip{flex:none;min-height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:500;white-space:nowrap}
@@ -80,6 +80,11 @@ main{padding:22px clamp(14px,3vw,36px) 80px}
 .card .heart.on{color:var(--acc)}
 .card .prog{position:absolute;inset:0;display:grid;place-items:center;background:#000b;color:#fff;font-weight:600}
 .card .prog i{position:absolute;left:0;bottom:0;height:4px;background:var(--acc)}
+.modebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,transparent);font-size:14px}
+.modebar .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.modebar button{min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px}
+.modebar button.go{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.card video,.mbox video{display:block;width:100%;object-fit:cover;background:#000}
 .empty{padding:60px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
 .empty h3{color:var(--ink);font-size:22px;margin-bottom:8px}
 .label{font-size:12px;color:var(--mute);margin:-6px 0 14px}
@@ -187,6 +192,7 @@ textarea{min-height:110px;resize:vertical}
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Shot details"><div class="mbox" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 {
 const MOVES=[["Static","still"],["Push in","push"],["Pull out","pull"],["Pan left","panL"],["Pan right","panR"],["Crane up","craneUp"],["Orbit","orbit"],["Dolly zoom","dolly"],["Handheld","shake"],["Tilt","tilt"],["Crash zoom","push"],["Arc left","orbit"],["Truck right","panR"],["Truck left","panL"],["Rise reveal","craneUp"],["Slow push","push"],["Bullet time","orbit"],["Snorricam","shake"],["Whip pan","panR"],["Drone pull","pull"],["Tilt down","tilt"],["Boom down","craneUp"],["FPV dive","dolly"],["Lazy susan","orbit"],["Zoom out","pull"],["Car mount","shake"],["Glide","panL"],["Vertigo","dolly"],["Overhead","still"],["Head track","shake"],["Low angle","tilt"],["Parallax","panR"]];
@@ -202,6 +208,59 @@ const save=(k,v)=>{try{localStorage.setItem("fw_"+k,JSON.stringify(v))}catch(e){
 const feed=SAMPLES.map((s,i)=>({id:"s"+i,prompt:s[0],cat:s[1],pal:s[2],move:s[3],dur:s[4],ar:["16:9","9:16","1:1","4:5"][i%4],model:["cine","swift","toon"][i%3==2&&s[1]=="Anime"?2:i%2],by:CREATORS[i%8],likes:200+((i*397)%4800),seed:i*13}));
 let mine=load("mine",[]),favs=load("favs",[]),projects=load("projects",[{id:"p1",name:"Desert music video",created:Date.now()}]),credits=load("credits",1200),view=load("view","explore"),cat="All",q="";
 let st={prompt:"",model:"cine",ar:"16:9",dur:6,move:"Push in",pal:0,proj:"",img:null};
+const SB_URL="https://kmfreygkcdgoqdltfyhz.supabase.co",SB_KEY="sb_publishable_eS43quayMl9j8O2-6Kf9kQ_dkMlQzPj";
+let sb=null,user=null,live=false,pollT=null;
+try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
+const palOf=g=>{const i=PALS.findIndex(p=>p[0]==g);return i<0?0:i};
+const fromRow=r=>({id:r.id,prompt:r.prompt,cat:"Mine",pal:palOf(r.grade),move:r.camera_move||"Static",dur:r.duration,ar:r.aspect_ratio,model:r.model,proj:r.project_id||"",seed:parseInt(String(r.id).slice(0,6),16)%97,status:r.status,video:r.video_url,refunded:r.refunded,at:Date.parse(r.created_at),cost:r.cost,live:true});
+function modeBar(){
+  const b=$("#modeBar");if(!b)return;
+  if(live){const n=user.user_metadata?.full_name||user.email||"you";b.innerHTML=`<span><b>Real videos on.</b> Signed in as ${esc(n)}.</span><span class="sp"><button id="signOut">Sign out</button></span>`}
+  else if(sb){b.innerHTML=`<span><b>Demo mode.</b> Renders here are simulated. Sign in to make real AI videos, with 200 free credits.</span><span class="sp"><button class="go" id="signIn">Sign in with Google</button></span>`}
+  else b.innerHTML=`<span><b>Demo preview.</b> Video generation is simulated here.</span>`;
+  $("#credLbl").textContent=live?"Your credits":"Demo credits";
+}
+async function loadLive(){
+  const [p,g,pr]=await Promise.all([sb.from("profiles").select("credits").eq("id",user.id).maybeSingle(),sb.from("generations").select("*").order("created_at",{ascending:false}).limit(200),sb.from("projects").select("id,name").order("created_at")]);
+  credits=p.data?.credits??0;mine=(g.data||[]).map(fromRow);projects=(pr.data||[]).map(x=>({id:x.id,name:x.name}));
+  render();poll();
+}
+function setUser(u){
+  if((u&&u.id)===(user&&user.id))return;
+  user=u;live=!!u;clearTimeout(pollT);
+  if(live)loadLive();else{mine=load("mine",[]);projects=load("projects",[]);credits=load("credits",1200);render()}
+  modeBar();
+}
+async function refreshCredits(){if(!live)return;const p=await sb.from("profiles").select("credits").eq("id",user.id).maybeSingle();if(p.data){credits=p.data.credits;counts()}}
+function poll(){
+  clearTimeout(pollT);
+  if(!live||!mine.some(m=>m.status=="rendering"))return;
+  pollT=setTimeout(async()=>{
+    for(const m of mine.filter(x=>x.status=="rendering")){
+      try{const {data}=await sb.functions.invoke("status",{body:{id:m.id}});
+        if(data&&data.generation){const n=fromRow(data.generation);const was=m.status;Object.assign(m,n);
+          if(was!="done"&&n.status=="done")toast("Your shot is ready");
+          if(was!="failed"&&n.status=="failed"){toast("A render failed. Your credits were refunded.");refreshCredits()}}}catch(e){}
+    }
+    if(!$("#modal").classList.contains("on"))render();
+    poll();
+  },8000);
+}
+async function generateLive(){
+  const c=RATE[st.model]*st.dur;
+  if(c>credits){toast("Not enough credits for this shot");return}
+  const btn=$("#gen");btn.disabled=true;btn.textContent="Starting…";
+  const {data,error}=await sb.functions.invoke("generate",{body:{prompt:st.prompt,model:st.model,camera_move:st.move,grade:PALS[st.pal][0],aspect_ratio:st.ar,duration:st.dur,project_id:st.proj||null}});
+  btn.disabled=false;btn.textContent="Generate";
+  if(error){
+    let msg="Couldn't start the render. Try again.";
+    try{const b=await error.context.json();msg=b.message||({insufficient_credits:"Not enough credits for this shot",not_configured:"Video generation isn't switched on yet",not_signed_in:"Please sign in again"}[b.error])||msg}catch(e){}
+    toast(msg);return;
+  }
+  credits=data.credits;mine.unshift(fromRow(data.generation));
+  if(st.img)setTimeout(()=>toast("Start frames are demo-only for now: this shot uses your text"),2600);
+  closeStudio();view="mine";render();toast("Rendering started: real videos take 1 to 3 minutes");poll();
+}
 
 function shot(o,extra=""){
   const p=PALS[o.pal%PALS.length][1],mv=(MOVES.find(m=>m[0]==o.move)||MOVES[0])[1],s=o.seed||0;
@@ -211,9 +270,10 @@ function shot(o,extra=""){
 }
 const allItems=()=>[...mine,...feed];
 const find=id=>allItems().find(x=>x.id==id);
+function media(o,controls){return o.video?`<video src="${esc(o.video)}" muted loop autoplay playsinline ${controls?"controls":""} style="aspect-ratio:${o.ar.replace(":","/")}"></video>`:shot(o)}
 function card(o){
-  const busy=o.status=="rendering";
-  return `<div class="card" tabindex="0" role="button" data-open="${o.id}" aria-label="${esc(o.prompt)}">${shot(o)}<span class="tag">${esc(o.move)} · ${o.dur}s</span><button class="heart ${favs.includes(o.id)?"on":""}" data-fav="${o.id}" aria-label="Favorite">♥</button>${busy?`<div class="prog">Rendering ${Math.round(o.pct)}%<i style="width:${o.pct}%"></i></div>`:""}<div class="meta">${esc(o.prompt)}<br><small>${o.by?"@"+esc(o.by)+" · "+o.likes.toLocaleString()+" likes":MODELS[o.model]+" · "+o.ar}</small></div></div>`;
+  const busy=o.status=="rendering",pct=o.live?Math.min(95,Math.round((Date.now()-o.at)/1500)):o.pct;
+  return `<div class="card" tabindex="0" role="button" data-open="${o.id}" aria-label="${esc(o.prompt)}">${media(o)}<span class="tag">${esc(o.move)} · ${o.dur}s</span><button class="heart ${favs.includes(o.id)?"on":""}" data-fav="${o.id}" aria-label="Favorite">♥</button>${busy?`<div class="prog">${o.live?"Rendering…":"Rendering "+Math.round(pct)+"%"}<i style="width:${pct}%"></i></div>`:""}${o.status=="failed"?`<div class="prog">Failed · credits refunded</div>`:""}<div class="meta">${esc(o.prompt)}<br><small>${o.by?"@"+esc(o.by)+" · "+o.likes.toLocaleString()+" likes":MODELS[o.model]+" · "+o.ar}</small></div></div>`;
 }
 function counts(){$("#ctMine").textContent=mine.length;$("#ctFav").textContent=favs.length;$("#ctProj").textContent=projects.length;$("#credNum").textContent=credits.toLocaleString();$("#credBar").style.width=Math.max(0,credits/12)+"%"}
 const match=o=>(cat=="All"||o.cat==cat)&&(!q||(o.prompt+" "+o.move+" "+(o.cat||"")).toLowerCase().includes(q));
@@ -253,25 +313,28 @@ function closeStudio(){$("#studio").classList.remove("open");$("#scrim").classLi
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2400)}
 function openModal(id){
   const o=find(id);if(!o)return;
-  $("#mbox").innerHTML=`${shot({...o,ar:null},"aspect-ratio:auto")}<div class="minfo"><h3>${esc(o.move)} shot</h3><p>${esc(o.prompt)}</p><dl class="kv"><dt>Model</dt><dd>${MODELS[o.model]}</dd><dt>Grade</dt><dd>${PALS[o.pal][0]}</dd><dt>Aspect</dt><dd>${o.ar}</dd><dt>Length</dt><dd>${o.dur}s</dd>${o.by?`<dt>Creator</dt><dd>@${esc(o.by)}</dd>`:""}</dl><div class="mact"><button class="cta" data-remix="${o.id}">Remix</button><button class="btn2" data-copy="${o.id}">Copy prompt</button><button class="btn2" data-fav="${o.id}">${favs.includes(o.id)?"Unfavorite":"Favorite"}</button>${o.by?"":`<button class="btn2" data-del="${o.id}">Delete</button>`}<button class="btn2" data-close="1">Close</button></div></div>`;
+  $("#mbox").innerHTML=`${o.video?media(o,true):shot({...o,ar:null},"aspect-ratio:auto")}<div class="minfo"><h3>${esc(o.move)} shot</h3><p>${esc(o.prompt)}</p><dl class="kv"><dt>Model</dt><dd>${MODELS[o.model]}</dd><dt>Grade</dt><dd>${PALS[o.pal][0]}</dd><dt>Aspect</dt><dd>${o.ar}</dd><dt>Length</dt><dd>${o.dur}s</dd>${o.by?`<dt>Creator</dt><dd>@${esc(o.by)}</dd>`:""}</dl><div class="mact"><button class="cta" data-remix="${o.id}">Remix</button><button class="btn2" data-copy="${o.id}">Copy prompt</button>${o.video?`<a class="btn2" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(o.video)}" target="_blank" rel="noopener">Open video</a>`:""}<button class="btn2" data-fav="${o.id}">${favs.includes(o.id)?"Unfavorite":"Favorite"}</button>${o.by?"":`<button class="btn2" data-del="${o.id}">Delete</button>`}<button class="btn2" data-close="1">Close</button></div></div>`;
   $("#modal").classList.add("on");
 }
 const closeModal=()=>$("#modal").classList.remove("on");
 function generate(){
   st.prompt=$("#prompt").value.trim();
   if(!st.prompt){toast("Describe the shot first");$("#prompt").focus();return}
+  if(live)return generateLive();
   const c=RATE[st.model]*st.dur;
   if(c>credits){toast("Not enough credits for this shot");return}
   credits-=c;save("credits",credits);
   const o={id:"m"+Date.now(),prompt:st.prompt,cat:"Mine",pal:st.pal,move:st.move,dur:st.dur,ar:st.ar,model:st.model,proj:st.proj,seed:Date.now()%97,img:st.img,status:"rendering",pct:0,at:Date.now()};
-  mine.unshift(o);persist();closeStudio();view="mine";save("view",view);render();toast("Rendering started");
+  mine.unshift(o);persist();closeStudio();view="mine";save("view",view);render();toast(sb?"Demo render. Sign in to make real videos":"Rendering started");
   const speed=st.model=="swift"?9:4;
   const t=setInterval(()=>{o.pct=Math.min(100,o.pct+speed+Math.random()*4);if(o.pct>=100){o.status="done";clearInterval(t);persist();toast("Your shot is ready")}if(!$("#modal").classList.contains("on"))render()},400);
 }
-function persist(){save("mine",mine.map(m=>({...m,img:m.img&&m.img.length<400000?m.img:null})));save("favs",favs);save("projects",projects)}
+function persist(){save("favs",favs);if(live)return;save("mine",mine.map(m=>({...m,img:m.img&&m.img.length<400000?m.img:null})));save("favs",favs);save("projects",projects)}
 
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,[data-open]");if(!t)return;const d=t.dataset;
+  if(t.id=="signIn"){sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}}).then(({error})=>{if(error)toast("Sign-in isn't available right now")});return}
+  if(t.id=="signOut"){sb.auth.signOut();return}
   if(d.fav){e.stopPropagation();favs=favs.includes(d.fav)?favs.filter(x=>x!=d.fav):[...favs,d.fav];persist();render();if($("#modal").classList.contains("on"))openModal(d.fav);return}
   if(d.view){view=d.view;q="";save("view",view);render();scrollTo(0,0)}
   else if(d.studio)openStudio({proj:""});
@@ -279,9 +342,11 @@ document.addEventListener("click",e=>{
   else if(d.open)openModal(d.open);
   else if(d.remix){const o=find(d.remix);closeModal();openStudio({prompt:o.prompt,pal:o.pal,move:o.move,dur:Math.min(10,o.dur),ar:o.ar,model:o.model})}
   else if(d.copy){const o=find(d.copy);navigator.clipboard?.writeText(o.prompt).then(()=>toast("Prompt copied"),()=>toast("Copy blocked here"))}
+  else if(d.del&&live){const id=d.del;sb.from("generations").delete().eq("id",id).then(({error})=>{if(error){toast("Couldn't delete that shot");return}mine=mine.filter(m=>m.id!=id);favs=favs.filter(f=>f!=id);persist();closeModal();render();toast("Shot deleted")})}
   else if(d.del){mine=mine.filter(m=>m.id!=d.del);favs=favs.filter(f=>f!=d.del);persist();closeModal();render();toast("Shot deleted")}
   else if(d.close)closeModal();
   else if(d.addto)openStudio({proj:d.addto});
+  else if(d.delp&&live){const id=d.delp;sb.from("projects").delete().eq("id",id).then(({error})=>{if(error){toast("Couldn't delete that project");return}projects=projects.filter(p=>p.id!=id);mine.forEach(m=>{if(m.proj==id)m.proj=""});render()})}
   else if(d.delp){projects=projects.filter(p=>p.id!=d.delp);mine.forEach(m=>{if(m.proj==d.delp)m.proj=""});persist();render()}
   else if(d.ar){st.ar=d.ar;renderStudio()}
   else if(d.dur){st.dur=+d.dur;renderStudio()}
@@ -290,7 +355,8 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){closeModal();closeStudio()}if(e.key=="Enter"&&e.target.dataset?.open)openModal(e.target.dataset.open)});
 document.addEventListener("input",e=>{if(e.target.id=="q"){q=e.target.value.toLowerCase();const pos=e.target.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(pos,pos)}});
-document.addEventListener("submit",e=>{if(e.target.id=="pform"){e.preventDefault();const n=$("#pname").value.trim();if(n){projects.push({id:"p"+Date.now(),name:n,created:Date.now()});persist();render()}}});
+document.addEventListener("submit",e=>{if(e.target.id=="pform"){e.preventDefault();const n=$("#pname").value.trim();if(n&&live){sb.from("projects").insert({user_id:user.id,name:n.slice(0,120)}).select("id,name").single().then(({data,error})=>{if(error){toast("Couldn't add that project");return}projects.push(data);render()})}
+  else if(n){projects.push({id:"p"+Date.now(),name:n,created:Date.now()});persist();render()}}});
 $("#modal").addEventListener("click",e=>{if(e.target.id=="modal")closeModal()});
 $("#closeStudio").onclick=closeStudio;$("#scrim").onclick=closeStudio;$("#gen").onclick=generate;
 $("#model").onchange=e=>{st.model=e.target.value;st.prompt=$("#prompt").value;renderStudio()};
@@ -298,7 +364,8 @@ $("#proj").onchange=e=>st.proj=e.target.value;
 $("#newProj").onclick=()=>{view="projects";render();setTimeout(()=>$("#pname")?.focus(),50)};
 $("#imgIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{st.img=r.result;st.prompt=$("#prompt").value;renderStudio();$("#dropLbl").firstChild.textContent="Start frame added · choose another"};r.readAsDataURL(f)};
 mine.forEach(m=>{if(m.status=="rendering")m.status="done"});
-render();
+render();modeBar();
+if(sb){sb.auth.getSession().then(({data})=>setUser(data.session?data.session.user:null)).catch(()=>{});sb.auth.onAuthStateChange((_e,s)=>setUser(s?s.user:null))}
 }
 </script>
 </body>
