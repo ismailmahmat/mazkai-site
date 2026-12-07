@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mazk Studio (demo)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%230e1012%22/%3E%3Cpath fill=%22%23c8ff3d%22 fill-rule=%22evenodd%22 d=%22M8 42C8 29 22 23 35 27C42 29 46 33 50 33C54 33 58 29 65 27C78 23 92 29 92 42C92 58 80 69 67 69C58 69 54 60 50 60C46 60 42 69 33 69C20 69 8 58 8 42ZM21 45C21 39 26 36 32 36C38 36 42 40 42 45C42 50 37 53 32 53C26 53 21 50 21 45ZM60 36L78 45L60 54Z%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a cinema tool at night, confident and quiet; the work glows, the chrome recedes.
+   IDEA: a film studio's dailies wall: every tile is a looping shot, every shot can be remixed.
+   PICTURE: the feed of animated shots itself, each a drawn scene moving with its camera preset.
+   COLOUR and TYPE: graphite #0e1012 ground, bone text, one sharp lime #c8ff3d for action; Archivo 900 titles + Inter.
+   LAYOUT: left rail nav, wide content; the studio is a side panel over the feed; stacks to bottom tabs under 760px. */
+:root{color-scheme:dark;--bg:#0e1012;--panel:#16191c;--line:#262a2f;--ink:#ecebe6;--mute:#8d929a;--acc:#c8ff3d;--acc-ink:#11150a}
+:root[data-theme=light]{color-scheme:light;--bg:#f3f2ee;--panel:#ffffff;--line:#dedcd5;--ink:#121416;--mute:#5d626a;--acc:#4f7a00;--acc-ink:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.rail{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:10px;padding:6px 10px 18px;font:900 19px Archivo,sans-serif}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center}
+.logo i::after{content:"";border-left:9px solid var(--acc-ink);border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:none;text-align:left;color:var(--mute);font-weight:500}
+.nav:hover{background:var(--panel);color:var(--ink)}
+.nav[aria-current=page]{background:var(--panel);color:var(--ink)}
+.nav svg{width:18px;height:18px;flex:none}
+.nav .ct{margin-left:auto;font-size:12px;color:var(--mute)}
+.newbtn{margin-top:14px;min-height:44px;border:0;border-radius:10px;background:var(--acc);color:var(--acc-ink);font-weight:700}
+.credits{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:13px;color:var(--mute)}
+.credits b{display:block;color:var(--ink);font:700 20px Archivo,sans-serif}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}.meter span{display:block;height:100%;background:var(--acc)}
+main{padding:22px clamp(14px,3vw,36px) 80px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:clamp(28px,3.6vw,44px);font-weight:900;margin-right:auto}
+.search{flex:1 1 260px;max-width:420px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:16px}
+@media(max-width:760px){.app{grid-template-columns:1fr}.rail{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;padding:6px;border-right:0;border-top:1px solid var(--line);background:var(--bg);z-index:20}.logo,.credits,.newbtn,.nav .ct,.nav span{display:none}.nav{justify-content:center;width:auto;padding:0 14px}}
+</style>
+<div class="app">
+<nav class="rail" aria-label="Main">
+  <a href="/" class="logo" style="text-decoration:none;color:inherit"><svg viewBox="0 0 100 100" width="34" height="34" aria-hidden="true"><path fill="var(--acc)" fill-rule="evenodd" d="M8 42C8 29 22 23 35 27C42 29 46 33 50 33C54 33 58 29 65 27C78 23 92 29 92 42C92 58 80 69 67 69C58 69 54 60 50 60C46 60 42 69 33 69C20 69 8 58 8 42ZM21 45C21 39 26 36 32 36C38 36 42 40 42 45C42 50 37 53 32 53C26 53 21 50 21 45ZM60 36L78 45L60 54Z"/></svg>mazk</a>
+  <button class="nav" data-view="explore" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explore</span></button>
+  <button class="nav" data-view="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span>My generations</span><em class="ct" id="ctMine">0</em></button>
+  <button class="nav" data-view="favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Favorites</span><em class="ct" id="ctFav">0</em></button>
+  <button class="nav" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h7l2 2h9v10H3z"/></svg><span>Projects</span><em class="ct" id="ctProj">0</em></button>
+  <button class="nav" data-studio="1" aria-label="Create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Create</span></button>
+  <button class="newbtn" id="newProj">New project</button>
+  <div class="credits">Credits this month<b id="credNum">1,200</b><div class="meter"><span id="credBar" style="width:100%"></span></div></div>
+</nav>
+<main>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,transparent);font-size:14px"><b>Demo preview.</b> Video generation is simulated here: real clips come at launch. <a href="/#early" style="color:inherit;font-weight:600;margin-left:auto">Get early access</a></div>
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:500;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hero{position:relative;border-radius:18px;overflow:hidden;min-height:clamp(240px,34vw,400px);margin-bottom:26px;display:flex;align-items:flex-end}
+.hero .shot{position:absolute;inset:0;border-radius:0}
+.hero .cap{position:relative;padding:clamp(18px,3vw,36px);max-width:640px;background:linear-gradient(transparent,#000a 40%);width:100%;color:#fff}
+.hero h2{font-size:clamp(30px,5vw,56px);font-weight:900}
+.hero p{margin:10px 0 16px;color:#ffffffcc;max-width:52ch}
+.cta{min-height:44px;padding:0 20px;border:0;border-radius:10px;background:var(--acc);color:var(--acc-ink);font-weight:700}
+.ghost{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #ffffff55;background:#0006;color:#fff;font-weight:600;margin-left:8px}
+.grid{columns:4 240px;column-gap:14px}
+.card{break-inside:avoid;margin:0 0 14px;position:relative;border-radius:14px;overflow:hidden;background:var(--panel);cursor:pointer;display:block;width:100%;border:0;padding:0;text-align:left}
+.card .shot{width:100%}
+.card .meta{position:absolute;inset:auto 0 0 0;padding:28px 12px 10px;background:linear-gradient(transparent,#000c);color:#fff;font-size:13px;opacity:0;transition:opacity .2s}
+.card:hover .meta,.card:focus-visible .meta{opacity:1}
+.card .tag{position:absolute;top:10px;left:10px;padding:3px 8px;border-radius:6px;background:#000a;color:#fff;font-size:12px}
+.card .heart{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:#000a;color:#fff;display:grid;place-items:center}
+.card .heart.on{color:var(--acc)}
+.card .prog{position:absolute;inset:0;display:grid;place-items:center;background:#000b;color:#fff;font-weight:600}
+.card .prog i{position:absolute;left:0;bottom:0;height:4px;background:var(--acc)}
+.empty{padding:60px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
+.empty h3{color:var(--ink);font-size:22px;margin-bottom:8px}
+.label{font-size:12px;color:var(--mute);margin:-6px 0 14px}
+/* the drawn "footage" */
+.shot{position:relative;overflow:hidden;border-radius:inherit;background:var(--c1)}
+.shot .cam{position:absolute;inset:-12%;animation:var(--mv) 9s ease-in-out infinite alternate}
+.shot .sky{position:absolute;inset:0;background:linear-gradient(180deg,var(--c1),var(--c2) 62%,var(--c3))}
+.shot .sun{position:absolute;width:26%;aspect-ratio:1;border-radius:50%;left:var(--sx);top:var(--sy);background:radial-gradient(circle,var(--c4),transparent 68%);filter:blur(2px)}
+.shot .far,.shot .near{position:absolute;left:-5%;right:-5%;bottom:0}
+.shot .far{height:46%;background:var(--c5);clip-path:polygon(0 60%,12% 30%,24% 52%,38% 18%,52% 46%,66% 22%,80% 50%,92% 28%,100% 44%,100% 100%,0 100%);opacity:.75}
+.shot .near{height:30%;background:var(--c6);clip-path:polygon(0 40%,18% 20%,34% 46%,50% 26%,70% 50%,86% 24%,100% 38%,100% 100%,0 100%)}
+.shot .fig{position:absolute;left:var(--fx);bottom:22%;width:7%;aspect-ratio:1/3;background:var(--c6);border-radius:40% 40% 12% 12%;filter:drop-shadow(0 0 10px var(--c4))}
+.shot .fig::before{content:"";position:absolute;left:18%;top:-30%;width:64%;aspect-ratio:1;border-radius:50%;background:inherit}
+.shot .grain{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,#0008);mix-blend-mode:multiply}
+.shot .dust{position:absolute;inset:0;background-image:radial-gradient(#fff8 1px,transparent 1.5px);background-size:37px 41px;opacity:.25;animation:drift 14s linear infinite}
+@keyframes drift{to{background-position:37px -82px}}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.18)}}
+@keyframes pull{from{transform:scale(1.2)}to{transform:scale(1)}}
+@keyframes panL{from{transform:translateX(5%)}to{transform:translateX(-5%)}}
+@keyframes panR{from{transform:translateX(-5%)}to{transform:translateX(5%)}}
+@keyframes craneUp{from{transform:translateY(6%) scale(1.05)}to{transform:translateY(-5%) scale(1.05)}}
+@keyframes orbit{0%{transform:rotate(-3deg) scale(1.1) translateX(-4%)}100%{transform:rotate(3deg) scale(1.1) translateX(4%)}}
+@keyframes dolly{from{transform:scale(1) translateX(-3%)}to{transform:scale(1.15) translateX(3%)}}
+@keyframes shake{0%,100%{transform:translate(0,0) scale(1.06)}25%{transform:translate(-1%,1%) scale(1.06)}50%{transform:translate(1%,-.5%) scale(1.06)}75%{transform:translate(-.5%,-1%) scale(1.06)}}
+@keyframes tilt{from{transform:perspective(600px) rotateX(6deg) scale(1.08)}to{transform:perspective(600px) rotateX(-6deg) scale(1.08)}}
+@keyframes still{to{transform:none}}
+</style>
+<section id="view"></section>
+</main>
+</div>
+
+<style>
+.studio{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:40;transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column}
+.studio.open{transform:none;box-shadow:-30px 0 60px #0007}
+.st-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.st-head h2{font-size:22px;font-weight:900}
+.x{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:none;font-size:20px}
+.st-body{padding:16px 18px;overflow-y:auto;flex:1;display:grid;gap:16px;align-content:start}
+.st-body label,.lbl{font-size:13px;color:var(--mute);font-weight:600;display:block;margin-bottom:6px}
+textarea,.sel{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+.sel{min-height:44px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--mute);font-size:14px}
+.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--ink);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:236px;overflow-y:auto;padding-right:2px}
+.mv{border:1px solid var(--line);border-radius:10px;background:none;padding:0;overflow:hidden;text-align:left;font-size:12px;color:var(--mute)}
+.mv .shot{height:54px;border-radius:0}
+.mv span{display:block;padding:5px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mv[aria-pressed=true]{border-color:var(--acc);color:var(--ink)}
+.pals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pal{height:40px;border-radius:9px;border:2px solid transparent;padding:0;overflow:hidden;display:flex}
+.pal i{flex:1}
+.pal[aria-pressed=true]{border-color:var(--acc)}
+.prev .shot{aspect-ratio:16/9;border-radius:12px}
+.st-foot{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.st-foot .cost{font-size:13px;color:var(--mute);margin-right:auto}
+.st-foot .cost b{color:var(--ink)}
+.drop{border:1px dashed var(--line);border-radius:10px;padding:12px;text-align:center;color:var(--mute);font-size:13px;cursor:pointer;display:block}
+.drop img{max-height:80px;border-radius:6px;display:block;margin:6px auto 0}
+.scrim{position:fixed;inset:0;background:#0009;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+</style>
+<aside class="studio" id="studio" aria-label="Create a shot">
+  <div class="st-head"><h2>New shot</h2><button class="x" id="closeStudio" aria-label="Close">×</button></div>
+  <div class="st-body">
+    <div class="prev" id="prev"></div>
+    <div><label for="prompt">Describe the shot</label><textarea id="prompt" placeholder="A lone rider crests a dune at golden hour, dust trailing behind"></textarea></div>
+    <div><span class="lbl">Start frame (optional)</span><label class="drop" id="dropLbl">Drop or choose an image<input type="file" id="imgIn" accept="image/*" hidden></label></div>
+    <div class="row2">
+      <div><label for="model">Model</label><select class="sel" id="model"><option value="cine">Cine 4 · best detail</option><option value="swift">Swift · fast drafts</option><option value="toon">Toon · animated</option></select></div>
+      <div><label for="proj">Add to project</label><select class="sel" id="proj"></select></div>
+    </div>
+    <div><span class="lbl">Aspect ratio</span><div class="seg" id="ar"></div></div>
+    <div><span class="lbl">Duration</span><div class="seg" id="dur"></div></div>
+    <div><span class="lbl">Camera movement · <b id="mvName"></b></span><div class="moves" id="moves"></div></div>
+    <div><span class="lbl">Colour grade · <b id="palName"></b></span><div class="pals" id="pals"></div></div>
+  </div>
+  <div class="st-foot"><div class="cost">Cost <b id="cost">40</b> credits</div><button class="cta" id="gen">Generate</button></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<style>
+.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;background:#000c}
+.modal.on{display:grid}
+.mbox{background:var(--panel);border-radius:18px;max-width:980px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.mbox .shot{min-height:320px;height:100%}
+.minfo{padding:20px;display:flex;flex-direction:column;gap:12px}
+.minfo h3{font-size:24px;font-weight:900}
+.minfo p{margin:0;color:var(--mute)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.mact{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.btn2{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:none;font-weight:600}
+@media(max-width:700px){.mbox{grid-template-columns:1fr}.mbox .shot{min-height:220px;aspect-ratio:16/10}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;z-index:60;transition:transform .25s}
+.toast.on{transform:translate(-50%,0)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.strip{display:flex;gap:4px;height:64px}.strip .shot{flex:1;border-radius:6px}
+.strip .none{flex:1;border-radius:6px;border:1px dashed var(--line)}
+.pcard h3{font-size:18px}.pcard small{color:var(--mute)}
+.inline{display:flex;gap:8px}.inline input{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Shot details"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const MOVES=[["Static","still"],["Push in","push"],["Pull out","pull"],["Pan left","panL"],["Pan right","panR"],["Crane up","craneUp"],["Orbit","orbit"],["Dolly zoom","dolly"],["Handheld","shake"],["Tilt","tilt"],["Crash zoom","push"],["Arc left","orbit"],["Truck right","panR"],["Truck left","panL"],["Rise reveal","craneUp"],["Slow push","push"],["Bullet time","orbit"],["Snorricam","shake"],["Whip pan","panR"],["Drone pull","pull"],["Tilt down","tilt"],["Boom down","craneUp"],["FPV dive","dolly"],["Lazy susan","orbit"],["Zoom out","pull"],["Car mount","shake"],["Glide","panL"],["Vertigo","dolly"],["Overhead","still"],["Head track","shake"],["Low angle","tilt"],["Parallax","panR"]];
+const PALS=[["Golden hour",["#2b1640","#e8743b","#f8c77e","#ffe7a8","#5a2a3a","#1b0d1c"]],["Teal & orange",["#0b2a33","#1c6f7a","#f29e4c","#ffd29a","#0f3d45","#06161a"]],["Neon noir",["#07041a","#3a0d6b","#ff2e88","#7af0ff","#1a0a3a","#05020d"]],["Arctic",["#cfe6f2","#8fb9d6","#e9f4fa","#ffffff","#5d86a3","#2a465b"]],["Desert",["#3d2a1a","#c27a3e","#f1c27d","#fff1c9","#8a4f27","#3a2212"]],["Forest mist",["#1c2b22","#4f6e58","#c6d4b8","#f2f6e6","#2f4536","#142018"]],["Bleach",["#d9d6cc","#a7a294","#ece8dc","#ffffff","#6f6a5d","#3b3830"]],["Blood moon",["#12040a","#5c0e1b","#c3342f","#ffb38a","#2a0710","#090205"]],["Pastel pop",["#ffd6e8","#c7b8ff","#bff3e6","#fffbe0","#9a8cff","#6b5ad6"]],["Ocean deep",["#02121f","#06415e","#2bb3c0","#c6fbff","#05304a","#010a12"]]];
+const CATS=["All","Cinematic","Product","Anime","UGC","Music video","Nature","Sci-fi","Horror"];
+const MODELS={cine:"Cine 4",swift:"Swift",toon:"Toon"};
+const RATE={cine:10,swift:4,toon:6};
+const SAMPLES=[["The last lighthouse keeper climbs the tower as the storm rolls in","Cinematic",5,"Crane up",9],["Sneaker spins on a wet rooftop, neon reflections in the puddles","Product",2,"Orbit",6],["Two rivals face off on a train roof at sunset, wind in their hair","Anime",0,"Dolly zoom",8],["Creator unboxes a camera in a sunlit bedroom, handheld vlog style","UGC",6,"Handheld",4],["Singer walks through a desert while the sky turns purple","Music video",4,"Truck right",8],["Fog lifts off a pine valley at dawn, birds crossing the frame","Nature",5,"Drone pull",6],["Colony ship drifts over an ice planet, lights blinking on the hull","Sci-fi",3,"Pull out",8],["Hallway light flickers as a door at the end slowly opens","Horror",7,"Slow push",5],["Perfume bottle on black sand, a single wave washes past","Product",9,"Push in",4],["Samurai stands in falling snow beneath a red gate","Anime",7,"Low angle",6],["Skater carves an empty pool at golden hour","UGC",0,"Snorricam",5],["Whale breaches beside a tiny sailboat under the aurora","Nature",9,"Rise reveal",8],["Android opens its eyes in a white lab for the first time","Sci-fi",6,"Push in",6],["Band plays on a burning stage, sparks raining down","Music video",2,"Whip pan",4],["Detective lights a cigarette under a streetlamp in the rain","Cinematic",2,"Tilt",8],["Abandoned carnival wheel turns by itself at midnight","Horror",2,"Orbit",8],["Coffee pours in slow motion into a ceramic cup","Product",4,"Static",4],["Girl on a bicycle races a paper plane down a hill","Anime",8,"Parallax",6],["Astronaut kneels on red dust beside a small green sprout","Sci-fi",4,"Arc left",9],["Wolves cross a frozen lake beneath a full moon","Nature",1,"Glide",6]];
+const CREATORS=["mira.frames","oduya","kestrel_vfx","lena.cuts","nightreel","tomas.k","abernathy","sunroom.studio"];
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem("fw_"+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem("fw_"+k,JSON.stringify(v))}catch(e){}};
+const feed=SAMPLES.map((s,i)=>({id:"s"+i,prompt:s[0],cat:s[1],pal:s[2],move:s[3],dur:s[4],ar:["16:9","9:16","1:1","4:5"][i%4],model:["cine","swift","toon"][i%3==2&&s[1]=="Anime"?2:i%2],by:CREATORS[i%8],likes:200+((i*397)%4800),seed:i*13}));
+let mine=load("mine",[]),favs=load("favs",[]),projects=load("projects",[{id:"p1",name:"Desert music video",created:Date.now()}]),credits=load("credits",1200),view=load("view","explore"),cat="All",q="";
+let st={prompt:"",model:"cine",ar:"16:9",dur:6,move:"Push in",pal:0,proj:"",img:null};
+
+function shot(o,extra=""){
+  const p=PALS[o.pal%PALS.length][1],mv=(MOVES.find(m=>m[0]==o.move)||MOVES[0])[1],s=o.seed||0;
+  const v=`--c1:${p[0]};--c2:${p[1]};--c3:${p[2]};--c4:${p[3]};--c5:${p[4]};--c6:${p[5]};--mv:${mv};--sx:${15+(s*17)%55}%;--sy:${18+(s*7)%26}%;--fx:${20+(s*11)%55}%`;
+  const ar=o.ar?o.ar.replace(":","/"):"16/9";
+  return `<div class="shot" style="${v};aspect-ratio:${ar};${extra}"><div class="cam"><div class="sky"></div><div class="sun"></div><div class="far"></div><div class="near"></div>${s%3!=1?'<div class="fig"></div>':""}</div>${o.img?`<img src="${o.img}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;mix-blend-mode:screen">`:""}<div class="dust"></div><div class="grain"></div></div>`;
+}
+const allItems=()=>[...mine,...feed];
+const find=id=>allItems().find(x=>x.id==id);
+function card(o){
+  const busy=o.status=="rendering";
+  return `<div class="card" tabindex="0" role="button" data-open="${o.id}" aria-label="${esc(o.prompt)}">${shot(o)}<span class="tag">${esc(o.move)} · ${o.dur}s</span><button class="heart ${favs.includes(o.id)?"on":""}" data-fav="${o.id}" aria-label="Favorite">♥</button>${busy?`<div class="prog">Rendering ${Math.round(o.pct)}%<i style="width:${o.pct}%"></i></div>`:""}<div class="meta">${esc(o.prompt)}<br><small>${o.by?"@"+esc(o.by)+" · "+o.likes.toLocaleString()+" likes":MODELS[o.model]+" · "+o.ar}</small></div></div>`;
+}
+function counts(){$("#ctMine").textContent=mine.length;$("#ctFav").textContent=favs.length;$("#ctProj").textContent=projects.length;$("#credNum").textContent=credits.toLocaleString();$("#credBar").style.width=Math.max(0,credits/12)+"%"}
+const match=o=>(cat=="All"||o.cat==cat)&&(!q||(o.prompt+" "+o.move+" "+(o.cat||"")).toLowerCase().includes(q));
+function render(){
+  document.querySelectorAll(".nav[data-view]").forEach(b=>b.dataset.view==view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  const top=t=>`<div class="top"><h1>${t}</h1><input class="search" id="q" type="search" placeholder="Search prompts, moves, styles" value="${esc(q)}" aria-label="Search"></div>`;
+  let h="";
+  if(view=="explore"){
+    const hero=feed[0],list=feed.filter(match);
+    h=top("Explore")+`<div class="chips">${CATS.map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c==cat}">${c}</button>`).join("")}</div>`+
+    (cat=="All"&&!q?`<div class="hero">${shot({...hero,ar:null},"height:100%;aspect-ratio:auto")}<div class="cap"><h2>Bring your stories to life</h2><p>Direct every shot: 32 camera moves, 10 colour grades, start frames and projects that hold whole scenes together.</p><button class="cta" data-studio="1">Start creating</button><button class="ghost" data-remix="${hero.id}">Remix this shot</button></div></div>`:"")+
+    `<p class="label">Community feed below is sample content.</p>`+(list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>No shots match</h3>Try another style or clear the search.</div>`);
+  }else if(view=="mine"){
+    const list=mine.filter(match);
+    h=top("My generations")+(list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>Nothing rendered yet</h3><p>Your shots appear here as they render.</p><button class="cta" data-studio="1">Create your first shot</button></div>`);
+  }else if(view=="favs"){
+    const list=allItems().filter(o=>favs.includes(o.id)&&match(o));
+    h=top("Favorites")+(list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>No favorites yet</h3>Tap the heart on any shot to save it here.</div>`);
+  }else{
+    h=`<div class="top"><h1>Projects</h1></div><form class="inline" id="pform" style="max-width:520px;margin-bottom:20px"><input id="pname" placeholder="Name a new project" aria-label="Project name"><button class="cta">Add</button></form><div class="pgrid">${projects.map(p=>{const sh=mine.filter(m=>m.proj==p.id);return `<div class="pcard"><div class="strip">${sh.slice(0,4).map(s=>shot({...s,ar:null},"height:100%;aspect-ratio:auto")).join("")}${Array(Math.max(0,4-sh.length)).fill('<div class="none"></div>').join("")}</div><h3>${esc(p.name)}</h3><small>${sh.length} shot${sh.length==1?"":"s"} · ${sh.reduce((a,b)=>a+b.dur,0)}s total</small><div class="inline"><button class="btn2" data-addto="${p.id}">Add shot</button><button class="btn2" data-delp="${p.id}" aria-label="Delete project">Delete</button></div></div>`}).join("")||'<div class="empty"><h3>No projects</h3>Group shots into scenes for one story.</div>'}</div>`;
+  }
+  $("#view").innerHTML=h;counts();
+}
+function renderStudio(){
+  $("#ar").innerHTML=["16:9","9:16","1:1","4:5","21:9"].map(a=>`<button data-ar="${a}" aria-pressed="${st.ar==a}">${a}</button>`).join("");
+  $("#dur").innerHTML=[4,6,8,10].map(d=>`<button data-dur="${d}" aria-pressed="${st.dur==d}">${d}s</button>`).join("");
+  $("#moves").innerHTML=MOVES.map(m=>`<button class="mv" data-mv="${m[0]}" aria-pressed="${st.move==m[0]}">${shot({pal:st.pal,move:m[0],seed:4,ar:null},"height:54px;aspect-ratio:auto")}<span>${m[0]}</span></button>`).join("");
+  $("#pals").innerHTML=PALS.map((p,i)=>`<button class="pal" data-pal="${i}" aria-pressed="${st.pal==i}" aria-label="${p[0]}" title="${p[0]}">${p[1].slice(0,4).map(c=>`<i style="background:${c}"></i>`).join("")}</button>`).join("");
+  $("#proj").innerHTML=`<option value="">No project</option>`+projects.map(p=>`<option value="${p.id}" ${st.proj==p.id?"selected":""}>${esc(p.name)}</option>`).join("");
+  $("#model").value=st.model;$("#prompt").value=st.prompt;
+  $("#mvName").textContent=st.move;$("#palName").textContent=PALS[st.pal][0];
+  $("#prev").innerHTML=shot({pal:st.pal,move:st.move,seed:4,ar:null,img:st.img});
+  $("#cost").textContent=RATE[st.model]*st.dur;
+}
+function openStudio(o){if(o)Object.assign(st,o);renderStudio();$("#studio").classList.add("open");$("#scrim").classList.add("on");setTimeout(()=>$("#prompt").focus(),250)}
+function closeStudio(){$("#studio").classList.remove("open");$("#scrim").classList.remove("on")}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2400)}
+function openModal(id){
+  const o=find(id);if(!o)return;
+  $("#mbox").innerHTML=`${shot({...o,ar:null},"aspect-ratio:auto")}<div class="minfo"><h3>${esc(o.move)} shot</h3><p>${esc(o.prompt)}</p><dl class="kv"><dt>Model</dt><dd>${MODELS[o.model]}</dd><dt>Grade</dt><dd>${PALS[o.pal][0]}</dd><dt>Aspect</dt><dd>${o.ar}</dd><dt>Length</dt><dd>${o.dur}s</dd>${o.by?`<dt>Creator</dt><dd>@${esc(o.by)}</dd>`:""}</dl><div class="mact"><button class="cta" data-remix="${o.id}">Remix</button><button class="btn2" data-copy="${o.id}">Copy prompt</button><button class="btn2" data-fav="${o.id}">${favs.includes(o.id)?"Unfavorite":"Favorite"}</button>${o.by?"":`<button class="btn2" data-del="${o.id}">Delete</button>`}<button class="btn2" data-close="1">Close</button></div></div>`;
+  $("#modal").classList.add("on");
+}
+const closeModal=()=>$("#modal").classList.remove("on");
+function generate(){
+  st.prompt=$("#prompt").value.trim();
+  if(!st.prompt){toast("Describe the shot first");$("#prompt").focus();return}
+  const c=RATE[st.model]*st.dur;
+  if(c>credits){toast("Not enough credits for this shot");return}
+  credits-=c;save("credits",credits);
+  const o={id:"m"+Date.now(),prompt:st.prompt,cat:"Mine",pal:st.pal,move:st.move,dur:st.dur,ar:st.ar,model:st.model,proj:st.proj,seed:Date.now()%97,img:st.img,status:"rendering",pct:0,at:Date.now()};
+  mine.unshift(o);persist();closeStudio();view="mine";save("view",view);render();toast("Rendering started");
+  const speed=st.model=="swift"?9:4;
+  const t=setInterval(()=>{o.pct=Math.min(100,o.pct+speed+Math.random()*4);if(o.pct>=100){o.status="done";clearInterval(t);persist();toast("Your shot is ready")}if(!$("#modal").classList.contains("on"))render()},400);
+}
+function persist(){save("mine",mine.map(m=>({...m,img:m.img&&m.img.length<400000?m.img:null})));save("favs",favs);save("projects",projects)}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,[data-open]");if(!t)return;const d=t.dataset;
+  if(d.fav){e.stopPropagation();favs=favs.includes(d.fav)?favs.filter(x=>x!=d.fav):[...favs,d.fav];persist();render();if($("#modal").classList.contains("on"))openModal(d.fav);return}
+  if(d.view){view=d.view;q="";save("view",view);render();scrollTo(0,0)}
+  else if(d.studio)openStudio({proj:""});
+  else if(d.cat){cat=d.cat;render()}
+  else if(d.open)openModal(d.open);
+  else if(d.remix){const o=find(d.remix);closeModal();openStudio({prompt:o.prompt,pal:o.pal,move:o.move,dur:Math.min(10,o.dur),ar:o.ar,model:o.model})}
+  else if(d.copy){const o=find(d.copy);navigator.clipboard?.writeText(o.prompt).then(()=>toast("Prompt copied"),()=>toast("Copy blocked here"))}
+  else if(d.del){mine=mine.filter(m=>m.id!=d.del);favs=favs.filter(f=>f!=d.del);persist();closeModal();render();toast("Shot deleted")}
+  else if(d.close)closeModal();
+  else if(d.addto)openStudio({proj:d.addto});
+  else if(d.delp){projects=projects.filter(p=>p.id!=d.delp);mine.forEach(m=>{if(m.proj==d.delp)m.proj=""});persist();render()}
+  else if(d.ar){st.ar=d.ar;renderStudio()}
+  else if(d.dur){st.dur=+d.dur;renderStudio()}
+  else if(d.mv){st.move=d.mv;st.prompt=$("#prompt").value;renderStudio()}
+  else if(d.pal){st.pal=+d.pal;st.prompt=$("#prompt").value;renderStudio()}
+});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){closeModal();closeStudio()}if(e.key=="Enter"&&e.target.dataset?.open)openModal(e.target.dataset.open)});
+document.addEventListener("input",e=>{if(e.target.id=="q"){q=e.target.value.toLowerCase();const pos=e.target.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener("submit",e=>{if(e.target.id=="pform"){e.preventDefault();const n=$("#pname").value.trim();if(n){projects.push({id:"p"+Date.now(),name:n,created:Date.now()});persist();render()}}});
+$("#modal").addEventListener("click",e=>{if(e.target.id=="modal")closeModal()});
+$("#closeStudio").onclick=closeStudio;$("#scrim").onclick=closeStudio;$("#gen").onclick=generate;
+$("#model").onchange=e=>{st.model=e.target.value;st.prompt=$("#prompt").value;renderStudio()};
+$("#proj").onchange=e=>st.proj=e.target.value;
+$("#newProj").onclick=()=>{view="projects";render();setTimeout(()=>$("#pname")?.focus(),50)};
+$("#imgIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{st.img=r.result;st.prompt=$("#prompt").value;renderStudio();$("#dropLbl").firstChild.textContent="Start frame added · choose another"};r.readAsDataURL(f)};
+mine.forEach(m=>{if(m.status=="rendering")m.status="done"});
+render();
+}
+</script>
+</body>
+</html>
