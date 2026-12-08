@@ -277,6 +277,7 @@ function card(o){
 }
 function counts(){$("#ctMine").textContent=mine.length;$("#ctFav").textContent=favs.length;$("#ctProj").textContent=projects.length;$("#credNum").textContent=credits.toLocaleString();$("#credBar").style.width=Math.max(0,credits/12)+"%"}
 const match=o=>(cat=="All"||o.cat==cat)&&(!q||(o.prompt+" "+o.move+" "+(o.cat||"")).toLowerCase().includes(q));
+const matchQ=o=>!q||(o.prompt+" "+o.move+" "+(o.cat||"")).toLowerCase().includes(q);
 function render(){
   document.querySelectorAll(".nav[data-view]").forEach(b=>b.dataset.view==view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   const top=t=>`<div class="top"><h1>${t}</h1><input class="search" id="q" type="search" placeholder="Search prompts, moves, styles" value="${esc(q)}" aria-label="Search"></div>`;
@@ -287,10 +288,10 @@ function render(){
     (cat=="All"&&!q?`<div class="hero">${shot({...hero,ar:null},"height:100%;aspect-ratio:auto")}<div class="cap"><h2>Bring your stories to life</h2><p>Direct every shot: 32 camera moves, 10 colour grades, start frames and projects that hold whole scenes together.</p><button class="cta" data-studio="1">Start creating</button><button class="ghost" data-remix="${hero.id}">Remix this shot</button></div></div>`:"")+
     `<p class="label">Community feed below is sample content.</p>`+(list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>No shots match</h3>Try another style or clear the search.</div>`);
   }else if(view=="mine"){
-    const list=mine.filter(match);
+    const list=mine.filter(matchQ);
     h=top("My generations")+(list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>Nothing rendered yet</h3><p>Your shots appear here as they render.</p><button class="cta" data-studio="1">Create your first shot</button></div>`);
   }else if(view=="favs"){
-    const list=allItems().filter(o=>favs.includes(o.id)&&match(o));
+    const list=allItems().filter(o=>favs.includes(o.id)&&matchQ(o));
     h=top("Favorites")+(list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>No favorites yet</h3>Tap the heart on any shot to save it here.</div>`);
   }else{
     h=`<div class="top"><h1>Projects</h1></div><form class="inline" id="pform" style="max-width:520px;margin-bottom:20px"><input id="pname" placeholder="Name a new project" aria-label="Project name"><button class="cta">Add</button></form><div class="pgrid">${projects.map(p=>{const sh=mine.filter(m=>m.proj==p.id);return `<div class="pcard"><div class="strip">${sh.slice(0,4).map(s=>shot({...s,ar:null},"height:100%;aspect-ratio:auto")).join("")}${Array(Math.max(0,4-sh.length)).fill('<div class="none"></div>').join("")}</div><h3>${esc(p.name)}</h3><small>${sh.length} shot${sh.length==1?"":"s"} · ${sh.reduce((a,b)=>a+b.dur,0)}s total</small><div class="inline"><button class="btn2" data-addto="${p.id}">Add shot</button><button class="btn2" data-delp="${p.id}" aria-label="Delete project">Delete</button></div></div>`}).join("")||'<div class="empty"><h3>No projects</h3>Group shots into scenes for one story.</div>'}</div>`;
