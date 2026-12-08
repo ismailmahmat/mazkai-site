@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mazk</title>
-<meta name="description" content="Mazk is an AI video studio: describe a shot, pick a camera move and a colour grade, and get a cinematic clip. Coming soon.">
+<meta name="description" content="Mazk is a private AI video studio: describe a shot, pick a camera move and a colour grade, and get a cinematic clip.">
 <meta property="og:title" content="Mazk: direct AI video like a filmmaker">
-<meta property="og:description" content="Describe a shot, pick a camera move and a colour grade, get a cinematic clip. Coming soon.">
+<meta property="og:description" content="A private AI video studio: describe a shot, pick a camera move and a colour grade, get a cinematic clip.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%230e1012%22/%3E%3Cpath fill=%22%23c8ff3d%22 fill-rule=%22evenodd%22 d=%22M8 42C8 29 22 23 35 27C42 29 46 33 50 33C54 33 58 29 65 27C78 23 92 29 92 42C92 58 80 69 67 69C58 69 54 60 50 60C46 60 42 69 33 69C20 69 8 58 8 42ZM21 45C21 39 26 36 32 36C38 36 42 40 42 45C42 50 37 53 32 53C26 53 21 50 21 45ZM60 36L78 45L60 54Z%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -59,16 +59,16 @@ a{color:inherit}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}
 @media(max-width:600px){.hud{display:none}.shade{background:linear-gradient(0deg,var(--bg) 10%,#0e1012c0 60%,#0e101260)}}
 </style>
-<header class="top"><div class="wrap"><a class="logo" href="#"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#c8ff3d" fill-rule="evenodd" d="M8 42C8 29 22 23 35 27C42 29 46 33 50 33C54 33 58 29 65 27C78 23 92 29 92 42C92 58 80 69 67 69C58 69 54 60 50 60C46 60 42 69 33 69C20 69 8 58 8 42ZM21 45C21 39 26 36 32 36C38 36 42 40 42 45C42 50 37 53 32 53C26 53 21 50 21 45ZM60 36L78 45L60 54Z"/></svg>mazk</a><span style="display:flex;gap:10px"><a class="btn ghost" href="/studio/">Demo</a><a class="btn ghost" href="#early">Get early access</a></span></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="#"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#c8ff3d" fill-rule="evenodd" d="M8 42C8 29 22 23 35 27C42 29 46 33 50 33C54 33 58 29 65 27C78 23 92 29 92 42C92 58 80 69 67 69C58 69 54 60 50 60C46 60 42 69 33 69C20 69 8 58 8 42ZM21 45C21 39 26 36 32 36C38 36 42 40 42 45C42 50 37 53 32 53C26 53 21 50 21 45ZM60 36L78 45L60 54Z"/></svg>mazk</a><a class="btn ghost" href="/studio/">Open studio</a></div></header>
 <section class="hero">
   <div class="shot" aria-hidden="true"><div class="cam"><div class="sky"></div><div class="sun"></div><div class="far"></div><div class="near"></div><div class="fig"></div></div><div class="dust"></div></div>
   <div class="shade"></div>
   <div class="hud" aria-hidden="true"><span>Move <b>Slow push</b></span><span>Grade <b>Golden hour</b></span><span>16:9 · 8s</span></div>
   <div class="wrap" style="width:100%"><div class="copy">
-    <span class="pill">Coming soon</span>
+    <span class="pill">Private studio</span>
     <h1>Direct AI video like a filmmaker.</h1>
     <p>Describe a shot, choose the camera move and the colour grade, and Mazk turns it into a cinematic clip. Then build whole scenes, shot by shot.</p>
-    <div class="ctas"><a class="btn" href="#early">Get early access</a><a class="btn ghost" href="/studio/">Try the demo</a></div>
+    <div class="ctas"><a class="btn" href="/studio/">Open studio</a><a class="btn ghost" href="#how">See how it works</a></div>
   </div></div>
 </section>
 
@@ -127,13 +127,8 @@ a{color:inherit}
 @media(max-width:820px){.early{grid-template-columns:1fr}}
 </style>
 <section class="band" id="early"><div class="wrap early">
-  <div><h2>Be one of the first to direct with Mazk.</h2><p class="lede">We are opening Mazk to a small group of creators first. Send us an email and we will let you know the moment your invite is ready.</p></div>
-  <div class="card">
-    <p>Email us to join the early-access list:</p>
-    <a class="mail" href="mailto:hello@mazkai.com?subject=Mazk%20early%20access&body=Hi%2C%20I%27d%20like%20early%20access%20to%20Mazk.">hello@mazkai.com</a>
-    <div class="row"><a class="btn" href="mailto:hello@mazkai.com?subject=Mazk%20early%20access&body=Hi%2C%20I%27d%20like%20early%20access%20to%20Mazk.">Email us</a><button class="btn ghost" id="copy" type="button">Copy address</button></div>
-    <div class="ok" id="ok" role="status"></div>
-  </div>
+  <div><h2>A private studio.</h2><p class="lede">Mazk is a personal AI video studio, used by its owner for their own projects. It is not open for sign-ups.</p></div>
+  <div class="card"><p>Already the owner?</p><div class="row"><a class="btn" href="/studio/">Open studio</a></div></div>
 </div></section>
 
 <style>
@@ -145,12 +140,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 <script>
 {
 document.getElementById("yr").textContent=new Date().getFullYear();
-const ok=document.getElementById("ok");
-document.getElementById("copy").addEventListener("click",()=>{
-  const done=()=>{ok.textContent="Address copied"};
-  if(navigator.clipboard){navigator.clipboard.writeText("hello@mazkai.com").then(done,()=>{ok.textContent="Copy blocked, the address is hello@mazkai.com"})}
-  else ok.textContent="The address is hello@mazkai.com";
-});
+
 }
 </script>
 </body>

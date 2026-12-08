@@ -216,9 +216,9 @@ const fromRow=r=>({id:r.id,prompt:r.prompt,cat:"Mine",pal:palOf(r.grade),move:r.
 function modeBar(){
   const b=$("#modeBar");if(!b)return;
   if(live){const n=user.user_metadata?.full_name||user.email||"you";b.innerHTML=`<span><b>Real videos on.</b> Signed in as ${esc(n)}.</span><span class="sp"><button id="signOut">Sign out</button></span>`}
-  else if(sb){b.innerHTML=`<span><b>Demo mode.</b> Renders here are simulated. Sign in to make real AI videos, with 200 free credits.</span><span class="sp"><button class="go" id="signIn">Sign in with Google</button></span>`}
+  else if(sb){b.innerHTML=`<span><b>Private studio.</b> Renders here are simulated until the owner signs in.</span><span class="sp"><button class="go" id="signIn">Owner sign in</button></span>`}
   else b.innerHTML=`<span><b>Demo preview.</b> Video generation is simulated here.</span>`;
-  $("#credLbl").textContent=live?"Your credits":"Demo credits";
+  $("#credLbl").textContent=live?"Credits":"Demo credits";
 }
 async function loadLive(){
   const [p,g,pr]=await Promise.all([sb.from("profiles").select("credits").eq("id",user.id).maybeSingle(),sb.from("generations").select("*").order("created_at",{ascending:false}).limit(200),sb.from("projects").select("id,name").order("created_at")]);
@@ -254,7 +254,7 @@ async function generateLive(){
   btn.disabled=false;btn.textContent="Generate";
   if(error){
     let msg="Couldn't start the render. Try again.";
-    try{const b=await error.context.json();msg=b.message||({insufficient_credits:"Not enough credits for this shot",not_configured:"Video generation isn't switched on yet",not_signed_in:"Please sign in again"}[b.error])||msg}catch(e){}
+    try{const b=await error.context.json();msg=b.message||({insufficient_credits:"Not enough credits for this shot",not_configured:"Video generation isn't switched on yet",not_signed_in:"Please sign in again",private:"Mazk is private: only the owner can make videos"}[b.error])||msg}catch(e){}
     toast(msg);return;
   }
   credits=data.credits;mine.unshift(fromRow(data.generation));
@@ -275,7 +275,7 @@ function card(o){
   const busy=o.status=="rendering",pct=o.live?Math.min(95,Math.round((Date.now()-o.at)/1500)):o.pct;
   return `<div class="card" tabindex="0" role="button" data-open="${o.id}" aria-label="${esc(o.prompt)}">${media(o)}<span class="tag">${esc(o.move)} · ${o.dur}s</span><button class="heart ${favs.includes(o.id)?"on":""}" data-fav="${o.id}" aria-label="Favorite">♥</button>${busy?`<div class="prog">${o.live?"Rendering…":"Rendering "+Math.round(pct)+"%"}<i style="width:${pct}%"></i></div>`:""}${o.status=="failed"?`<div class="prog">Failed · credits refunded</div>`:""}<div class="meta">${esc(o.prompt)}<br><small>${o.by?"@"+esc(o.by)+" · "+o.likes.toLocaleString()+" likes":MODELS[o.model]+" · "+o.ar}</small></div></div>`;
 }
-function counts(){$("#ctMine").textContent=mine.length;$("#ctFav").textContent=favs.length;$("#ctProj").textContent=projects.length;$("#credNum").textContent=credits.toLocaleString();$("#credBar").style.width=Math.max(0,credits/12)+"%"}
+function counts(){$("#ctMine").textContent=mine.length;$("#ctFav").textContent=favs.length;$("#ctProj").textContent=projects.length;$("#credNum").textContent=live&&credits>=100000?"Unlimited":credits.toLocaleString();$("#credBar").style.width=(live&&credits>=100000?100:Math.max(0,Math.min(100,credits/12)))+"%"}
 const match=o=>(cat=="All"||o.cat==cat)&&(!q||(o.prompt+" "+o.move+" "+(o.cat||"")).toLowerCase().includes(q));
 const matchQ=o=>!q||(o.prompt+" "+o.move+" "+(o.cat||"")).toLowerCase().includes(q);
 function render(){
@@ -326,7 +326,7 @@ function generate(){
   if(c>credits){toast("Not enough credits for this shot");return}
   credits-=c;save("credits",credits);
   const o={id:"m"+Date.now(),prompt:st.prompt,cat:"Mine",pal:st.pal,move:st.move,dur:st.dur,ar:st.ar,model:st.model,proj:st.proj,seed:Date.now()%97,img:st.img,status:"rendering",pct:0,at:Date.now()};
-  mine.unshift(o);persist();closeStudio();view="mine";save("view",view);render();toast(sb?"Demo render. Sign in to make real videos":"Rendering started");
+  mine.unshift(o);persist();closeStudio();view="mine";save("view",view);render();toast("Demo render (simulated)");
   const speed=st.model=="swift"?9:4;
   const t=setInterval(()=>{o.pct=Math.min(100,o.pct+speed+Math.random()*4);if(o.pct>=100){o.status="done";clearInterval(t);persist();toast("Your shot is ready")}if(!$("#modal").classList.contains("on"))render()},400);
 }
