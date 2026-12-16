@@ -208,7 +208,7 @@ const save=(k,v)=>{try{localStorage.setItem("fw_"+k,JSON.stringify(v))}catch(e){
 const feed=SAMPLES.map((s,i)=>({id:"s"+i,prompt:s[0],cat:s[1],pal:s[2],move:s[3],dur:s[4],ar:["16:9","9:16","1:1","4:5"][i%4],model:["cine","swift","toon"][i%3==2&&s[1]=="Anime"?2:i%2],by:CREATORS[i%8],likes:200+((i*397)%4800),seed:i*13}));
 let mine=load("mine",[]),favs=load("favs",[]),projects=load("projects",[{id:"p1",name:"Desert music video",created:Date.now()}]),credits=load("credits",1200),view=load("view","explore"),cat="All",q="";
 let st={prompt:"",model:"cine",ar:"16:9",dur:6,move:"Push in",pal:0,proj:"",img:null};
-const API="https://cybersecurityyearplan.com/mazk-api/api.php";
+const API="https://api.mazkai.com/api.php";
 let tok=load("tok",""),live=false,pollT=null,signingIn=false;
 async function api(action,body={}){
   let r;try{r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",...(tok?{Authorization:"Bearer "+tok}:{})},body:JSON.stringify({action,...body})})}catch(e){return{error:"network"}}
