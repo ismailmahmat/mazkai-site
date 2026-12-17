@@ -54,6 +54,7 @@ main{padding:22px clamp(14px,3vw,36px) 80px}
   <button class="nav" data-view="images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Images</span><em class="ct" id="ctImg">0</em></button>
   <button class="nav" data-view="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg><span>Tools</span></button>
   <button class="nav" data-view="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Assistant</span></button>
+  <button class="nav" data-view="accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg><span>Accounts</span></button>
   <button class="nav" data-view="favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Favorites</span><em class="ct" id="ctFav">0</em></button>
   <button class="nav" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h7l2 2h9v10H3z"/></svg><span>Projects</span><em class="ct" id="ctProj">0</em></button>
   <button class="nav" data-studio="1" aria-label="Create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Create</span></button>
@@ -209,6 +210,18 @@ textarea{min-height:110px;resize:vertical}
 .tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);cursor:pointer}
 .tog input{width:18px;height:18px;accent-color:var(--acc)}
 @media(max-width:760px){.ai{grid-template-columns:1fr;height:auto}.ai-list{border-right:0;flex-direction:row;overflow-x:auto;padding:0}.ai-list button{flex:none;max-width:180px}}
+.acc{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px;display:grid;gap:14px;margin-bottom:16px}
+.acc-h{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.acc-h img{width:48px;height:48px;border-radius:50%}
+.acc-h h3{font-size:20px;margin-right:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpi small{color:var(--mute);font-size:12px;display:block}.kpi b{font:800 22px Archivo,sans-serif}
+.vtab{width:100%;border-collapse:collapse;font-size:14px}.vtab th{color:var(--mute);font-weight:600;text-align:left;font-size:12px;padding:6px}.vtab td{padding:6px;border-top:1px solid var(--line);vertical-align:middle}
+.vtab td.n{text-align:right;font-variant-numeric:tabular-nums}.vtab img{width:96px;border-radius:6px;display:block}
+.vwrap{overflow-x:auto}
+.plat{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:22px}
+.plat .pc{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;background:var(--panel)}
+.plat .pc b{font:800 18px Archivo,sans-serif}.plat .pc span{color:var(--mute);font-size:13px}
+.steps{color:var(--mute);font-size:14px;margin:0;padding-left:20px}.steps code{background:var(--bg);padding:1px 5px;border-radius:5px;color:var(--ink);word-break:break-all}
 .scrim{position:fixed;inset:0;background:#0009;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
 </style>
@@ -274,6 +287,8 @@ const feed=SAMPLES.map((s,i)=>({id:"s"+i,prompt:s[0],cat:s[1],pal:s[2],move:s[3]
 let mine=load("mine",[]),favs=load("favs",[]),projects=load("projects",[{id:"p1",name:"Desert music video",created:Date.now()}]),credits=load("credits",1200),view=load("view","explore"),cat="All",q="";
 let st={mode:"video",prompt:"",model:"cine",ar:"16:9",dur:6,move:"Push in",pal:0,proj:"",img:null,imgUrl:"",style:"photo"};
 let voices=["Rachel","Aria","Roger","George","Sarah","Brian"],effects=["Explosion","Melt","Disintegrate","Levitate","Inflate","Earth zoom out","Zoom through","360 orbit","Freeze time","Turn to anime","Fire aura","Neon glow","Snow","Rain storm","Glitch","Bullet time"],aiReady=true;
+const YT="https://api.mazkai.com/yt.php";
+let accts=[],acctReady=false,redirectUri="",acctStats={};
 let chats=[],chatId=load("chat",""),msgs=[],aiPollT=null,deep=false,tf=null;
 const KIND={video:"",image:"Image",extend:"Extended",upscale:"Upscaled",voice:"Voiceover",music:"Music",avatar:"Talking photo",lipsync:"Lipsync"};
 // Rough fal.ai prices in US dollars, shown next to each button.
@@ -281,8 +296,8 @@ const USD={cine:.24,swift:.07,toon:.07};
 const money=n=>"$"+(n<.1?n.toFixed(3).replace(/0$/,""):n.toFixed(2));
 const API="https://api.mazkai.com/api.php";
 let tok=load("tok",""),live=false,pollT=null,signingIn=false;
-async function api(action,body={}){
-  let r;try{r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",...(tok?{Authorization:"Bearer "+tok}:{})},body:JSON.stringify({action,...body})})}catch(e){return{error:"network"}}
+async function api(action,body={},url=API){
+  let r;try{r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...(tok?{Authorization:"Bearer "+tok}:{})},body:JSON.stringify({action,...body})})}catch(e){return{error:"network"}}
   let j={};try{j=await r.json()}catch(e){}
   if(!r.ok){if(r.status==401&&action!="login"&&live)signedOut();return{error:j.error||"server",message:j.message}}
   return{data:j};
@@ -302,7 +317,7 @@ async function loadLive(){
   render();poll();
   if(!data.fal_ready)toast("Add your fal.ai key on Hostinger to switch on real videos");
 }
-function signedIn(){live=true;signingIn=false;clearTimeout(pollT);modeBar();loadLive();loadChats()}
+function signedIn(){live=true;signingIn=false;clearTimeout(pollT);modeBar();loadLive();loadChats();loadAccounts(view=="accounts")}
 function signedOut(){tok="";save("tok","");live=false;clearTimeout(pollT);mine=load("mine",[]);projects=load("projects",[]);credits=load("credits",1200);render();modeBar()}
 async function refreshCredits(){}
 function poll(){
@@ -368,6 +383,8 @@ function render(){
     `<p class="label">Community feed below is sample content.</p>`+(list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>No shots match</h3>Try another style or clear the search.</div>`);
   }else if(view=="tools"){
     h=`<div class="top"><h1>Tools</h1></div>`+TOOLSETS.map(([sec,list])=>`<h2 class="tsec">${sec}</h2><div class="tcards">${list.map(t=>`<button class="tcard" data-toolapp="${t.id}" style="--g1:${t.c[0]};--g2:${t.c[1]}"><div class="art" aria-hidden="true">${t.icon}</div><b>${t.name}</b><span>${t.desc}</span></button>`).join("")}</div>`).join("");
+  }else if(view=="accounts"){
+    h=accountsView();
   }else if(view=="ai"){
     const keep=$("#aiText")?.value||"",foc=document.activeElement?.id=="aiText";
     $("#view").innerHTML=aiView();counts();aiScroll();if(keep){$("#aiText").value=keep}if(foc)$("#aiText").focus();return;
@@ -418,6 +435,7 @@ function toolsFor(o){
     <button class="tbtn" data-tool="voice" data-id="${o.id}">Voiceover<small>about $0.01–0.05</small></button>
     <button class="tbtn" data-tool="music" data-id="${o.id}">Add music<small>about $0.20</small></button>
     <button class="tbtn" data-lips="${o.id}">Lipsync<small>New words, matching lips</small></button>
+    <button class="tbtn" data-ytpost="${o.id}">Post to YouTube<small>${accts.length?"to "+accts.length+" channel"+(accts.length>1?"s":""):"connect first"}</small></button>
   </div><div id="tform"></div></div>`;
 }
 function toolForm(kind,id){
@@ -520,6 +538,46 @@ async function runApp(btn){
 }
 const closeTool=()=>$("#tmodal").classList.remove("on");
 
+
+// ---------- Accounts (YouTube) ----------
+const n0=n=>Number(n||0).toLocaleString();
+async function loadAccounts(stats=true){
+  if(!live)return;const {data,error}=await api("accounts",{},YT);if(error)return;
+  accts=data.accounts;acctReady=data.ready;redirectUri=data.redirect_uri;if(view=="accounts")render();
+  if(stats)for(const a of accts)loadStats(a.id);
+}
+async function loadStats(id){acctStats[id]={loading:true};if(view=="accounts")render();const {data,error,message}=await api("stats",{id},YT);acctStats[id]=error?{error:message||"Couldn't load stats"}:data;if(view=="accounts")render()}
+function accountsView(){
+  if(!live)return `<div class="top"><h1>Accounts</h1></div><div class="empty"><h3>Sign in first</h3>Connect your channels after the owner sign-in.</div>`;
+  const setup=!acctReady?`<div class="acc"><h3>Set up YouTube (one time)</h3><ol class="steps"><li>In Google Cloud, make a project and turn on <b>YouTube Data API v3</b>.</li><li>Create an OAuth client of type <b>Web application</b> with this redirect URI:<br><code>${esc(redirectUri||"https://api.mazkai.com/yt.php")}</code></li><li>Paste the client ID and secret into <code>config.php</code> on api.mazkai.com, then come back and press Connect.</li></ol></div>`:"";
+  const list=accts.map(a=>{const s=acctStats[a.id]||{};const c=s.channel;
+    return `<div class="acc"><div class="acc-h">${a.thumb?`<img src="${esc(a.thumb)}" alt="">`:""}<h3>${esc(a.title)}</h3><button class="btn2" data-astats="${a.id}">Refresh</button><button class="btn2" data-adel="${a.id}">Disconnect</button></div>
+    ${s.loading?`<p class="thinking"><i></i>Loading stats…</p>`:s.error?`<p style="color:#ff8a8a">${esc(s.error)} ${/reconnect/i.test(s.error)?`<button class="btn2" data-yconnect="1">Reconnect</button>`:""}</p>`:c?`<div class="kpis"><div class="kpi"><small>Subscribers</small><b>${c.hidden_subs?"hidden":n0(c.subs)}</b></div><div class="kpi"><small>Total views</small><b>${n0(c.views)}</b></div><div class="kpi"><small>Videos</small><b>${n0(c.videos)}</b></div><div class="kpi"><small>Views, last ${s.videos.length} videos</small><b>${n0(s.videos.reduce((x,v)=>x+v.views,0))}</b></div></div>
+    <div class="vwrap"><table class="vtab"><tr><th></th><th>Video</th><th>Posted</th><th>Views</th><th>Likes</th><th>Comments</th></tr>${s.videos.map(v=>`<tr><td><a href="https://youtu.be/${esc(v.id)}" target="_blank" rel="noopener"><img src="${esc(v.thumb||"")}" alt=""></a></td><td><a href="https://youtu.be/${esc(v.id)}" target="_blank" rel="noopener" style="color:inherit">${esc(v.title)}</a>${v.privacy&&v.privacy!="public"?` <small style="color:var(--mute)">(${esc(v.privacy)})</small>`:""}</td><td>${new Date(v.published).toLocaleDateString()}</td><td class="n">${n0(v.views)}</td><td class="n">${n0(v.likes)}</td><td class="n">${n0(v.comments)}</td></tr>`).join("")||`<tr><td colspan="6" style="color:var(--mute)">No videos yet.</td></tr>`}</table></div>`:""}</div>`}).join("");
+  return `<div class="top"><h1>Accounts</h1></div><div class="plat"><div class="pc"><b>YouTube</b><span>Stats for every video, and post Mazk clips straight to your channel. Connect each channel separately.</span><button class="cta" data-yconnect="1" ${acctReady?"":"disabled"}>${accts.length?"Connect another channel":"Connect YouTube"}</button></div><div class="pc"><b>TikTok</b><span>Coming next. TikTok has to approve the app before it can post publicly.</span></div><div class="pc"><b>Instagram</b><span>Coming next. Needs an Instagram Business or Creator account linked to a Facebook Page.</span></div></div>${setup}${list}`;
+}
+function ytForm(o){
+  const f=$("#tform");if(!f)return;
+  if(!accts.length){f.innerHTML=`<div class="tform"><p style="margin:0;color:var(--mute)">Connect a YouTube channel on the Accounts page first.</p><div class="row"><button class="btn2" data-view="accounts">Go to Accounts</button></div></div>`;return}
+  const short=o.ar=="9:16"&&o.dur<=60;
+  f.innerHTML=`<div class="tform"><label for="ytAcc">Channel</label><select class="sel" id="ytAcc">${accts.map(a=>`<option value="${a.id}">${esc(a.title)}</option>`).join("")}</select>
+  <label for="ytTitle">Title</label><input class="sel" id="ytTitle" maxlength="100" value="${esc(o.prompt.slice(0,90))}">
+  <label for="ytDesc">Description</label><textarea id="ytDesc" maxlength="4900"></textarea>
+  <label for="ytTags">Tags (comma separated)</label><input class="sel" id="ytTags">
+  <div class="row"><select class="sel" id="ytPriv" style="width:auto;flex:1" aria-label="Who can see it"><option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select>
+  <label class="tog"><input type="checkbox" id="ytShort" ${short?"checked":""}> Short</label><label class="tog"><input type="checkbox" id="ytKids"> Made for kids</label></div>
+  <div class="row"><button class="cta" data-ytgo="${o.id}">Upload</button><button class="btn2" data-tool="" data-id="${o.id}">Cancel</button></div><small style="color:var(--mute)">Starts as Private unless you change it, so you can check it on YouTube first.</small></div>`;
+}
+async function ytUpload(id,btn){
+  const body={id,account_id:$("#ytAcc").value,title:$("#ytTitle").value.trim(),description:$("#ytDesc").value,tags:$("#ytTags").value,privacy:$("#ytPriv").value,shorts:$("#ytShort").checked,kids:$("#ytKids").checked};
+  if(!body.title){toast("Add a title");return}
+  btn.disabled=true;btn.textContent="Uploading… (up to a minute)";
+  const {data,error,message}=await api("upload",body,YT);
+  btn.disabled=false;btn.textContent="Upload";
+  if(error){toast(message||"Upload failed");return}
+  $("#tform").innerHTML=`<div class="tform"><p style="margin:0">Uploaded as <b>${esc(data.privacy)}</b>. <a href="${esc(data.url)}" target="_blank" rel="noopener" style="color:var(--acc)">Open on YouTube</a></p></div>`;
+  const a=body.account_id;if(acctStats[a])loadStats(a);
+}
 // ---------- Assistant ----------
 function md(src){
   const blocks=[];let t=String(src).replace(/```(\w*)\n?([\s\S]*?)```/g,(m,lang,code)=>{blocks.push([lang,code.trim()]);return `\u0000${blocks.length-1}\u0000`});
@@ -591,6 +649,11 @@ document.addEventListener("click",e=>{
   if(t.id=="pwCancel"){signingIn=false;modeBar();return}
   if(t.id=="signOut"){api("logout");signedOut();return}
   if(d.toolapp){toolApp(d.toolapp);return}
+  if(d.yconnect){api("connect",{},YT).then(({data,error,message})=>{if(error){toast(message||"Couldn't start the connection");return}location.href=data.url});return}
+  if(d.astats){loadStats(d.astats);return}
+  if(d.adel){if(!confirm("Disconnect this channel from Mazk?"))return;api("disconnect",{id:d.adel},YT).then(()=>{accts=accts.filter(a=>a.id!=d.adel);render()});return}
+  if(d.ytpost){ytForm(find(d.ytpost));return}
+  if(d.ytgo){ytUpload(d.ytgo,t);return}
   if(d.withimg){closeModal();toolApp(d.withimg,{img:{id:d.id}});return}
   if(d.lips){closeModal();toolApp("lipsync",{vid:{id:d.lips}});return}
   if(d.pick){tf.text=$("#tfText")?.value||tf.text;tf[d.pick]={id:d.val};drawTool();return}
@@ -608,7 +671,7 @@ document.addEventListener("click",e=>{
   if(d.run){runTool(d.run,d.id,t);return}
   if(d.animate){const o=find(d.animate);closeModal();openStudio({mode:"video",prompt:o.prompt,img:o.video,imgUrl:o.video,ar:o.ar,model:st.model=="cine"?"cine":"swift"});return}
   if(d.fav){e.stopPropagation();favs=favs.includes(d.fav)?favs.filter(x=>x!=d.fav):[...favs,d.fav];persist();render();if($("#modal").classList.contains("on"))openModal(d.fav);return}
-  if(d.view){view=d.view;q="";save("view",view);render();scrollTo(0,0);if(view=="ai")loadChats()}
+  if(d.view){view=d.view;q="";save("view",view);render();scrollTo(0,0);if(view=="ai")loadChats();if(view=="accounts")loadAccounts()}
   else if(d.studio)openStudio({proj:"",mode:d.studio=="image"?"image":st.mode});
   else if(d.cat){cat=d.cat;render()}
   else if(d.open)openModal(d.open);
@@ -645,6 +708,7 @@ $("#istyle").onchange=e=>{st.style=e.target.value};
 $("#newProj").onclick=()=>{view="projects";render();setTimeout(()=>$("#pname")?.focus(),50)};
 $("#imgIn").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>10*1024*1024){toast("Pictures must be under 10 MB");return}const r=new FileReader();r.onload=()=>{st.img=r.result;st.imgUrl="";st.prompt=$("#prompt").value;renderStudio()};r.readAsDataURL(f)};
 mine.forEach(m=>{if(m.status=="rendering")m.status="done"});
+{const yq=new URLSearchParams(location.search).get("yt");if(yq){view="accounts";history.replaceState(null,"",location.pathname);setTimeout(()=>toast({connected:"YouTube channel connected",denied:"You cancelled the YouTube connection",expired:"That took too long. Press Connect again.",failed:"Google refused the connection. Check the client ID and secret.",nochannel:"That Google account has no YouTube channel"}[yq]||"Done"),600)}}
 render();modeBar();
 if(tok)signedIn();
 }
