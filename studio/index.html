@@ -52,6 +52,8 @@ main{padding:22px clamp(14px,3vw,36px) 80px}
   <button class="nav" data-view="explore" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explore</span></button>
   <button class="nav" data-view="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span>My generations</span><em class="ct" id="ctMine">0</em></button>
   <button class="nav" data-view="images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Images</span><em class="ct" id="ctImg">0</em></button>
+  <button class="nav" data-view="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg><span>Tools</span></button>
+  <button class="nav" data-view="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Assistant</span></button>
   <button class="nav" data-view="favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Favorites</span><em class="ct" id="ctFav">0</em></button>
   <button class="nav" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h7l2 2h9v10H3z"/></svg><span>Projects</span><em class="ct" id="ctProj">0</em></button>
   <button class="nav" data-studio="1" aria-label="Create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Create</span></button>
@@ -163,6 +165,50 @@ textarea{min-height:110px;resize:vertical}
 .tform textarea{min-height:80px}
 .tform .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .card img.pic,.mbox img.pic{display:block;width:100%;object-fit:cover;background:#000}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.tcard{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:0;overflow:hidden;text-align:left;display:grid}
+.tcard .art{height:110px;display:grid;place-items:center;font-size:40px;background:linear-gradient(135deg,var(--g1),var(--g2))}
+.tcard b{display:block;padding:12px 14px 2px;font:800 17px Archivo,sans-serif}
+.tcard span{display:block;padding:0 14px 14px;color:var(--mute);font-size:13px}
+.tcard:hover{border-color:var(--acc)}
+.tsec{margin:26px 0 12px;font:800 13px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.tbox{background:var(--panel);border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:20px;display:grid;gap:14px}
+.tbox h3{font-size:24px;font-weight:900}
+.tbox .lead{margin:-8px 0 0;color:var(--mute)}
+.picker{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.picker button,.picker label{flex:none;width:86px;height:86px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0;overflow:hidden;display:grid;place-items:center;font-size:12px;color:var(--mute);cursor:pointer;text-align:center}
+.picker img,.picker video{width:100%;height:100%;object-fit:cover;display:block}
+.picker [aria-pressed=true]{border-color:var(--acc)}
+.fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.fxgrid button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;font-weight:600;font-size:14px}
+.fxgrid button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.ai{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;height:calc(100vh - 150px);min-height:480px}
+.ai-list{border-right:1px solid var(--line);padding-right:12px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.ai-list button{border:0;background:none;text-align:left;padding:9px 10px;border-radius:9px;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-list button[aria-current=true]{background:var(--panel);color:var(--ink)}
+.ai-list .newc{border:1px solid var(--line);color:var(--ink);font-weight:600;margin-bottom:8px}
+.ai-main{display:flex;flex-direction:column;min-height:0}
+.ai-thread{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding:4px 4px 20px}
+.msg.u{align-self:flex-end;max-width:80%;background:var(--panel);border:1px solid var(--line);padding:10px 14px;border-radius:14px 14px 4px 14px;white-space:pre-wrap}
+.msg.a{max-width:760px;line-height:1.6}
+.msg.a h1,.msg.a h2,.msg.a h3{margin:18px 0 8px;font-size:20px}.msg.a h1{font-size:24px}
+.msg.a p{margin:0 0 10px}.msg.a ul,.msg.a ol{margin:0 0 10px;padding-left:22px}
+.msg.a code{background:var(--panel);padding:1px 5px;border-radius:5px;font-size:13px}
+.msg.a pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;margin:0 0 10px;font-size:14px}
+.msg.a table{border-collapse:collapse;margin:0 0 12px;font-size:14px;display:block;overflow-x:auto}.msg.a td,.msg.a th{border:1px solid var(--line);padding:6px 9px;text-align:left}
+.msg.a a{color:var(--acc)}
+.pblock{border:1px solid color-mix(in srgb,var(--acc) 50%,var(--line));border-radius:12px;padding:12px;margin:0 0 12px;background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.pblock p{margin:0 0 10px;white-space:pre-wrap}
+.pblock .row{display:flex;gap:8px;flex-wrap:wrap}.pblock button{min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:13px}
+.srcs{margin-top:8px;font-size:13px;color:var(--mute)}.srcs ol{padding-left:18px;margin:4px 0}.srcs a{color:var(--mute)}
+.thinking{color:var(--mute);display:flex;gap:10px;align-items:center}.thinking i{width:10px;height:10px;border-radius:50%;background:var(--acc);animation:pulse 1s infinite alternate}
+@keyframes pulse{from{opacity:.2}to{opacity:1}}
+.ai-in{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px;display:grid;gap:8px}
+.ai-in textarea{min-height:70px;border:0;background:none;padding:4px}
+.ai-in .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--acc)}
+@media(max-width:760px){.ai{grid-template-columns:1fr;height:auto}.ai-list{border-right:0;flex-direction:row;overflow-x:auto;padding:0}.ai-list button{flex:none;max-width:180px}}
 .scrim{position:fixed;inset:0;background:#0009;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
 </style>
@@ -209,6 +255,7 @@ textarea{min-height:110px;resize:vertical}
 .inline{display:flex;gap:8px}.inline input{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
 </style>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Shot details"><div class="mbox" id="mbox"></div></div>
+<div class="modal" id="tmodal" role="dialog" aria-modal="true" aria-label="Tool"><div class="tbox" id="tbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -226,8 +273,9 @@ const save=(k,v)=>{try{localStorage.setItem("fw_"+k,JSON.stringify(v))}catch(e){
 const feed=SAMPLES.map((s,i)=>({id:"s"+i,prompt:s[0],cat:s[1],pal:s[2],move:s[3],dur:s[4],ar:["16:9","9:16","1:1","4:5"][i%4],model:["cine","swift","toon"][i%3==2&&s[1]=="Anime"?2:i%2],by:CREATORS[i%8],likes:200+((i*397)%4800),seed:i*13}));
 let mine=load("mine",[]),favs=load("favs",[]),projects=load("projects",[{id:"p1",name:"Desert music video",created:Date.now()}]),credits=load("credits",1200),view=load("view","explore"),cat="All",q="";
 let st={mode:"video",prompt:"",model:"cine",ar:"16:9",dur:6,move:"Push in",pal:0,proj:"",img:null,imgUrl:"",style:"photo"};
-let voices=["Rachel","Aria","Roger","George","Sarah","Brian"];
-const KIND={video:"",image:"Image",extend:"Extended",upscale:"Upscaled",voice:"Voiceover",music:"Music"};
+let voices=["Rachel","Aria","Roger","George","Sarah","Brian"],effects=["Explosion","Melt","Disintegrate","Levitate","Inflate","Earth zoom out","Zoom through","360 orbit","Freeze time","Turn to anime","Fire aura","Neon glow","Snow","Rain storm","Glitch","Bullet time"],aiReady=true;
+let chats=[],chatId=load("chat",""),msgs=[],aiPollT=null,deep=false,tf=null;
+const KIND={video:"",image:"Image",extend:"Extended",upscale:"Upscaled",voice:"Voiceover",music:"Music",avatar:"Talking photo",lipsync:"Lipsync"};
 // Rough fal.ai prices in US dollars, shown next to each button.
 const USD={cine:.24,swift:.07,toon:.07};
 const money=n=>"$"+(n<.1?n.toFixed(3).replace(/0$/,""):n.toFixed(2));
@@ -250,11 +298,11 @@ function modeBar(){
 }
 async function loadLive(){
   const {data,error}=await api("me");if(error){if(live)toast("Couldn't load your shots. Refresh to try again.");return}
-  credits=data.credits;mine=data.generations.map(fromRow);projects=data.projects;if(data.voices)voices=data.voices;
+  credits=data.credits;mine=data.generations.map(fromRow);projects=data.projects;if(data.voices)voices=data.voices;if(data.effects)effects=data.effects;aiReady=data.ai_ready!==false;
   render();poll();
   if(!data.fal_ready)toast("Add your fal.ai key on Hostinger to switch on real videos");
 }
-function signedIn(){live=true;signingIn=false;clearTimeout(pollT);modeBar();loadLive()}
+function signedIn(){live=true;signingIn=false;clearTimeout(pollT);modeBar();loadLive();loadChats()}
 function signedOut(){tok="";save("tok","");live=false;clearTimeout(pollT);mine=load("mine",[]);projects=load("projects",[]);credits=load("credits",1200);render();modeBar()}
 async function refreshCredits(){}
 function poll(){
@@ -318,6 +366,11 @@ function render(){
     h=top("Explore")+`<div class="chips">${CATS.map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c==cat}">${c}</button>`).join("")}</div>`+
     (cat=="All"&&!q?`<div class="hero">${shot({...hero,ar:null},"height:100%;aspect-ratio:auto")}<div class="cap"><h2>Bring your stories to life</h2><p>Direct every shot: 32 camera moves, 10 colour grades, start frames and projects that hold whole scenes together.</p><button class="cta" data-studio="1">Start creating</button><button class="ghost" data-remix="${hero.id}">Remix this shot</button></div></div>`:"")+
     `<p class="label">Community feed below is sample content.</p>`+(list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>No shots match</h3>Try another style or clear the search.</div>`);
+  }else if(view=="tools"){
+    h=`<div class="top"><h1>Tools</h1></div>`+TOOLSETS.map(([sec,list])=>`<h2 class="tsec">${sec}</h2><div class="tcards">${list.map(t=>`<button class="tcard" data-toolapp="${t.id}" style="--g1:${t.c[0]};--g2:${t.c[1]}"><div class="art" aria-hidden="true">${t.icon}</div><b>${t.name}</b><span>${t.desc}</span></button>`).join("")}</div>`).join("");
+  }else if(view=="ai"){
+    const keep=$("#aiText")?.value||"",foc=document.activeElement?.id=="aiText";
+    $("#view").innerHTML=aiView();counts();aiScroll();if(keep){$("#aiText").value=keep}if(foc)$("#aiText").focus();return;
   }else if(view=="images"){
     const list=mine.filter(m=>m.kind=="image"&&matchQ(m));
     h=top("Images")+(list.length?`<p class="label">Open an image and press <b>Animate</b> to turn it into a video.</p><div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>No images yet</h3><p>Make still images from text, then animate them into videos.</p><button class="cta" data-studio="image">Make an image</button></div>`);
@@ -357,13 +410,14 @@ function closeStudio(){$("#studio").classList.remove("open");$("#scrim").classLi
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2400)}
 function toolsFor(o){
   if(!o.live||o.status!="done"||!o.video)return "";
-  if(o.kind=="image")return `<div class="tools"><h4>Use this image</h4><div class="tgrid"><button class="tbtn" data-animate="${o.id}">Animate<small>Turn it into a video</small></button><a class="tbtn" style="text-decoration:none;color:inherit" href="${esc(o.video)}" target="_blank" rel="noopener" download>Download<small>Full-size JPG</small></a></div></div>`;
+  if(o.kind=="image")return `<div class="tools"><h4>Use this image</h4><div class="tgrid"><button class="tbtn" data-animate="${o.id}">Animate<small>Turn it into a video</small></button><button class="tbtn" data-withimg="effect" data-id="${o.id}">Effects<small>Explosion, melt…</small></button><button class="tbtn" data-withimg="edit" data-id="${o.id}">Edit<small>Change it with words</small></button><button class="tbtn" data-withimg="avatar" data-id="${o.id}">Talking photo<small>Make it speak</small></button><button class="tbtn" data-withimg="faceswap" data-id="${o.id}">Face swap<small>Put a face in</small></button><button class="tbtn" data-withimg="cutout" data-id="${o.id}">Remove background<small>Cut-out PNG</small></button><button class="tbtn" data-withimg="product" data-id="${o.id}">Product ad<small>Studio shot</small></button><a class="tbtn" style="text-decoration:none;color:inherit" href="${esc(o.video)}" target="_blank" rel="noopener" download>Download<small>Full size</small></a></div></div>`;
   const sec=o.model=="cine"?.24:.07;
   return `<div class="tools" id="tools"><h4>Tools</h4><div class="tgrid">
     <button class="tbtn" data-tool="extend" data-id="${o.id}">Extend +5s<small>about ${money(sec*5)}</small></button>
     <button class="tbtn" data-tool="upscale" data-id="${o.id}">Upscale 2×<small>sharper, bigger</small></button>
     <button class="tbtn" data-tool="voice" data-id="${o.id}">Voiceover<small>about $0.01–0.05</small></button>
     <button class="tbtn" data-tool="music" data-id="${o.id}">Add music<small>about $0.20</small></button>
+    <button class="tbtn" data-lips="${o.id}">Lipsync<small>New words, matching lips</small></button>
   </div><div id="tform"></div></div>`;
 }
 function toolForm(kind,id){
@@ -388,6 +442,126 @@ async function runTool(kind,id,btn){
   const g=fromRow(data.generation);mine.unshift(g);closeModal();view="mine";render();
   if(g.status=="failed"){toast("fal.ai refused it: "+(g.err||"unknown error"));return}
   toast({extend:"Extending: about 2 to 4 minutes",upscale:"Upscaling: a few minutes",voice:"Adding the voiceover: about a minute",music:"Making the music: about a minute"}[kind]);poll();
+}
+
+// ---------- Tools (Higgsfield-style apps) ----------
+const TOOLSETS=[["Create",[
+  {id:"t2v",name:"Text to video",desc:"Describe a shot and render it",icon:"🎬",c:["#1c3a2a","#4f7a3a"]},
+  {id:"t2i",name:"Text to image",desc:"Make a still in any style",icon:"🖼️",c:["#2b1640","#e8743b"]},
+  {id:"i2v",name:"Image to video",desc:"Bring any picture to life",icon:"✨",c:["#0b2a33","#1c6f7a"]},
+  {id:"effect",name:"Effects",desc:"Explosion, melt, earth zoom out and more",icon:"💥",c:["#3a0d1b","#c3342f"]}]],
+ ["Characters",[
+  {id:"avatar",name:"Talking photo",desc:"A photo speaks your words",icon:"🗣️",c:["#07041a","#3a0d6b"]},
+  {id:"lipsync",name:"Lipsync",desc:"Make someone in a clip say new words",icon:"👄",c:["#3d2a1a","#c27a3e"]},
+  {id:"faceswap",name:"Face swap",desc:"Put a face into a picture",icon:"🎭",c:["#12040a","#5c0e1b"]}]],
+ ["Edit",[
+  {id:"edit",name:"Edit image",desc:"Change outfit, background, anything, with words",icon:"🪄",c:["#1c2b22","#4f6e58"]},
+  {id:"cutout",name:"Remove background",desc:"Clean cut-out with transparency",icon:"✂️",c:["#2a465b","#8fb9d6"]},
+  {id:"product",name:"Product ad",desc:"Studio shot of your product, optionally animated",icon:"🛍️",c:["#6b5ad6","#ffd6e8"]}]]];
+const myImgs=()=>mine.filter(m=>m.kind=="image"&&m.status=="done"&&m.video);
+const myVids=()=>mine.filter(m=>m.kind!="image"&&m.status=="done"&&m.video);
+function picker(key,label,kind="image"){
+  const list=kind=="image"?myImgs():myVids(),cur=tf[key];
+  return `<div><span class="lbl">${label}</span><div class="picker">${kind=="image"?`<label>${cur&&cur.up?`<img src="${esc(cur.preview)}" alt="">`:"Upload<br>picture"}<input type="file" accept="image/png,image/jpeg,image/webp" hidden data-up="${key}"></label>`:""}${list.slice(0,24).map(m=>`<button type="button" data-pick="${key}" data-val="${m.id}" aria-pressed="${cur&&cur.id==m.id}" title="${esc(m.prompt)}">${kind=="image"?`<img src="${esc(m.video)}" alt="">`:`<video src="${esc(m.video)}" muted preload="metadata"></video>`}</button>`).join("")}${!list.length&&kind!="image"?`<span style="color:var(--mute);font-size:14px">Make a video first.</span>`:""}</div></div>`;
+}
+const voiceSel=()=>`<div><label for="tfVoice">Voice</label><select class="sel" id="tfVoice">${voices.map(v=>`<option ${tf.voice==v?"selected":""}>${v}</option>`).join("")}</select></div>`;
+function toolApp(id,preset={}){
+  if(!live){toast("Sign in as the owner to use the tools");return}
+  if(id=="t2v"){openStudio({mode:"video",img:null,imgUrl:""});return}
+  if(id=="t2i"){openStudio({mode:"image"});return}
+  tf={id,voice:tf?.voice||"Rachel",fx:tf?.fx||"Explosion",...preset};
+  drawTool();$("#tmodal").classList.add("on");
+}
+function drawTool(){
+  const t=TOOLSETS.flatMap(x=>x[1]).find(x=>x.id==tf.id);let f="";
+  const txt=(lbl,ph,max=400)=>`<div><label for="tfText">${lbl}</label><textarea id="tfText" maxlength="${max}" placeholder="${ph}">${esc(tf.text||"")}</textarea></div>`;
+  if(tf.id=="i2v")f=picker("img","Picture to animate")+`<p class="lead" style="margin:0">Next you'll describe the motion and pick a model.</p>`;
+  if(tf.id=="effect")f=picker("img","Picture")+`<div><span class="lbl">Effect</span><div class="fxgrid">${effects.map(e=>`<button type="button" data-fx="${esc(e)}" aria-pressed="${tf.fx==e}">${esc(e)}</button>`).join("")}</div></div>`+txt("Extra direction (optional)","Keep the person smiling");
+  if(tf.id=="avatar")f=picker("img","Photo of a person (face clearly visible)")+txt("What should they say? (up to about 25 seconds)","Hi! Today I'll show you three study tricks that actually work.")+voiceSel();
+  if(tf.id=="lipsync")f=picker("vid","Clip with a face","video")+txt("What should they say?","This is the moment everything changed.",800)+voiceSel();
+  if(tf.id=="faceswap")f=picker("img","Scene picture")+picker("face","Face photo")+txt("Extra direction (optional)","Keep the glasses");
+  if(tf.id=="edit")f=picker("img","Picture to edit")+txt("What should change?","Change the jacket to red leather and make it night time",1500);
+  if(tf.id=="cutout")f=picker("img","Picture");
+  if(tf.id=="product")f=picker("img","Product photo")+txt("Scene (optional)","on wet black rocks by the ocean at sunset")+`<label class="tog"><input type="checkbox" id="tfAnim" ${tf.anim?"checked":""}> Also make a 5-second video ad (about $0.35 more)</label>`;
+  $("#tbox").innerHTML=`<h3>${t.icon} ${t.name}</h3><p class="lead">${t.desc}</p>${f}<div class="mact"><button class="cta" id="tfGo">${tf.id=="i2v"?"Next":"Start"}</button><button class="btn2" data-tclose="1">Cancel</button></div>`;
+}
+async function pictureVal(key){
+  const v=tf[key];if(!v)return "";
+  if(v.id)return v.id;
+  if(v.url)return v.url;
+  const u=await api("upload",{data:v.data});if(u.error){toast(u.message||"Couldn't upload the picture");return null}
+  v.url=u.data.url;return v.url;
+}
+async function runApp(btn){
+  tf.text=$("#tfText")?.value.trim()||"";if($("#tfVoice"))tf.voice=$("#tfVoice").value;tf.anim=$("#tfAnim")?.checked;
+  const need=(k,m)=>{if(!tf[k]){toast(m);return false}return true};
+  if(tf.id=="lipsync"){if(!need("vid","Pick a clip")||!need("text","Type what they should say"))return}
+  else if(!need("img","Choose a picture first"))return;
+  if(tf.id=="faceswap"&&!need("face","Add the face photo"))return;
+  if(["avatar"].includes(tf.id)&&!need("text","Type what they should say"))return;
+  if(tf.id=="edit"&&!need("text","Say what should change"))return;
+  btn.disabled=true;btn.textContent="Starting…";
+  const img=tf.img?await pictureVal("img"):"";if(img===null){btn.disabled=false;btn.textContent="Start";return}
+  if(tf.id=="i2v"){const o=tf.img.id?find(tf.img.id):null;closeTool();openStudio({mode:"video",img:o?o.video:tf.img.preview,imgUrl:o?o.video:tf.img.url||"",prompt:o?o.prompt:""});if(!o&&!tf.img.url)st.img=tf.img.data;return}
+  let action=tf.id,body={image:img,prompt:tf.text};
+  if(tf.id=="effect")body.effect=tf.fx;
+  if(tf.id=="avatar")body={image:img,text:tf.text,voice:tf.voice};
+  if(tf.id=="lipsync")body={id:tf.vid.id,text:tf.text,voice:tf.voice};
+  if(tf.id=="faceswap"){const f=await pictureVal("face");if(!f){btn.disabled=false;btn.textContent="Start";return}action="edit";body={image:img,refs:[f],mode:"faceswap",prompt:tf.text}}
+  if(tf.id=="edit")body={image:img,prompt:tf.text,mode:"edit"};
+  if(tf.id=="cutout")body={image:img};
+  if(tf.id=="product"){action="edit";body={image:img,prompt:tf.text,mode:"product",animate:!!tf.anim}}
+  const {data,error,message}=await api(action,body);
+  btn.disabled=false;btn.textContent="Start";
+  if(error){toast(message||({network:"Can't reach the Mazk server",daily_cap:"Daily limit reached"}[error])||"Couldn't start that");return}
+  const g=fromRow(data.generation);mine.unshift(g);closeTool();view=g.kind=="image"?"images":"mine";render();
+  if(g.status=="failed"){toast("fal.ai refused it: "+(g.err||"unknown error"));return}
+  toast(g.kind=="image"?"Working on your picture: about 15 seconds":"Started: this takes 1 to 4 minutes");poll();
+}
+const closeTool=()=>$("#tmodal").classList.remove("on");
+
+// ---------- Assistant ----------
+function md(src){
+  const blocks=[];let t=String(src).replace(/```(\w*)\n?([\s\S]*?)```/g,(m,lang,code)=>{blocks.push([lang,code.trim()]);return `\u0000${blocks.length-1}\u0000`});
+  const inline=x=>esc(x).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g,"$1<i>$2</i>")
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  const out=[];let list=null,table=null;
+  const flush=()=>{if(list){out.push(`<${list.t}>${list.items.map(i=>`<li>${inline(i)}</li>`).join("")}</${list.t}>`);list=null}if(table){out.push(`<table>${table.map((r,i)=>`<tr>${r.map(c=>i?`<td>${inline(c)}</td>`:`<th>${inline(c)}</th>`).join("")}</tr>`).join("")}</table>`);table=null}};
+  for(const line of t.split("\n")){
+    const b=line.match(/^\u0000(\d+)\u0000$/);
+    if(b){flush();const [lang,code]=blocks[+b[1]];out.push(lang=="prompt"?`<div class="pblock"><p>${esc(code)}</p><div class="row"><button data-useprompt="video">Use in Create</button><button data-useprompt="image">Make an image</button><button data-useprompt="copy">Copy</button></div></div>`:`<pre>${esc(code)}</pre>`);continue}
+    let m;
+    if(/^\s*\|.*\|\s*$/.test(line)){if(/^\s*\|[\s:|-]+\|\s*$/.test(line))continue;if(list)flush();(table=table||[]).push(line.trim().slice(1,-1).split("|").map(c=>c.trim()));continue}
+    if((m=line.match(/^\s*([-*•]|\d+[.)])\s+(.*)/))){const tp=/\d/.test(m[1])?"ol":"ul";if(table)flush();if(!list||list.t!=tp){flush();list={t:tp,items:[]}}list.items.push(m[2]);continue}
+    flush();
+    if((m=line.match(/^(#{1,4})\s+(.*)/))){const n=Math.min(3,m[1].length);out.push(`<h${n}>${inline(m[2])}</h${n}>`);continue}
+    if(line.trim())out.push(`<p>${inline(line)}</p>`);
+  }
+  flush();
+  return out.join("").replace(/\u0000(\d+)\u0000/g,(m,i)=>`<pre>${esc(blocks[+i][1])}</pre>`);
+}
+function aiView(){
+  const thread=msgs.map(m=>m.role=="user"?`<div class="msg u">${esc(m.text)}</div>`:
+    m.status=="working"?`<div class="msg a thinking"><i></i>${m.deep?"Researching deeply: searching many sources. This can take a few minutes.":"Thinking and searching…"}</div>`:
+    m.status=="failed"?`<div class="msg a" style="color:#ff8a8a">Couldn't answer: ${esc(m.error||"unknown error")}</div>`:
+    `<div class="msg a">${md(m.text)}${m.sources&&m.sources.length?`<div class="srcs">Sources<ol>${m.sources.slice(0,30).map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a></li>`).join("")}</ol></div>`:""}<div class="row" style="margin-top:6px"><button class="btn2" style="min-height:32px;font-size:13px" data-copymsg="${m.id}">Copy</button></div></div>`).join("");
+  const empty=`<div class="empty" style="margin:auto;max-width:560px"><h3>Ask me anything</h3><p>Scripts, hooks, captions, video ideas, prompts for Mazk, or deep research on any topic. Prompts I write get a <b>Use in Create</b> button.</p></div>`;
+  return `<div class="top"><h1>Assistant</h1></div>${aiReady?"":`<div class="modebar" style="background:#ff8a8a22">Add your Anthropic API key in config.php on api.mazkai.com to switch the assistant on.</div>`}<div class="ai"><div class="ai-list"><button class="newc" data-newchat="1">+ New chat</button>${chats.map(c=>`<button data-chat="${c.id}" aria-current="${c.id==chatId}" title="${esc(c.title)}">${esc(c.title)}</button>`).join("")}</div>
+  <div class="ai-main"><div class="ai-thread" id="thread">${msgs.length?thread:empty}</div>
+  <form class="ai-in" id="aiForm"><textarea id="aiText" placeholder="Write a 30-second TikTok script about the history of coffee, with a strong hook" aria-label="Message"></textarea><div class="row"><label class="tog"><input type="checkbox" id="deepT" ${deep?"checked":""}> Deep research <small>(slower, searches many sources)</small></label>${chatId?`<button type="button" class="btn2" style="min-height:36px" data-delchat="${chatId}">Delete chat</button>`:""}<button class="cta" style="margin-left:auto" ${msgs.some(m=>m.status=="working")?"disabled":""}>Send</button></div></form></div></div>`;
+}
+function aiScroll(){const t=$("#thread");if(t)t.scrollTop=t.scrollHeight}
+async function loadChats(){if(!live)return;const {data}=await api("chats");if(data){chats=data.chats;aiReady=data.ai_ready}if(chatId)await loadChat(chatId);else if(view=="ai")render()}
+async function loadChat(id){chatId=id;save("chat",id);const {data,error}=await api("chat_get",{chat_id:id});if(error){chatId="";msgs=[]}else msgs=data.messages;if(view=="ai")render();aiPoll()}
+function aiPoll(){clearTimeout(aiPollT);if(!msgs.some(m=>m.status=="working"))return;aiPollT=setTimeout(async()=>{const was=msgs.length;await loadChat(chatId);if(!msgs.some(m=>m.status=="working"))toast("Answer ready")},3000)}
+async function aiSend(){
+  if(!live){toast("Sign in as the owner first");return}
+  const t=$("#aiText").value.trim();if(!t)return;deep=$("#deepT").checked;
+  msgs.push({id:"tmp",role:"user",text:t,status:"done"},{id:"tmp2",role:"assistant",status:"working",deep});render();
+  const {data,error,message}=await api("chat_send",{chat_id:chatId,text:t,deep});
+  if(error){msgs=msgs.filter(m=>!m.id.startsWith("tmp"));render();$("#aiText").value=t;toast(message||"Couldn't send");return}
+  chatId=data.chat_id;save("chat",chatId);if(!chats.some(c=>c.id==chatId))chats.unshift({id:chatId,title:t.slice(0,80)});
+  await loadChat(chatId);
 }
 function openModal(id){
   const o=find(id);if(!o)return;
@@ -416,13 +590,25 @@ document.addEventListener("click",e=>{
   if(t.id=="signIn"){signingIn=true;modeBar();$("#pw")?.focus();return}
   if(t.id=="pwCancel"){signingIn=false;modeBar();return}
   if(t.id=="signOut"){api("logout");signedOut();return}
+  if(d.toolapp){toolApp(d.toolapp);return}
+  if(d.withimg){closeModal();toolApp(d.withimg,{img:{id:d.id}});return}
+  if(d.lips){closeModal();toolApp("lipsync",{vid:{id:d.lips}});return}
+  if(d.pick){tf.text=$("#tfText")?.value||tf.text;tf[d.pick]={id:d.val};drawTool();return}
+  if(d.fx){tf.text=$("#tfText")?.value||tf.text;tf.fx=d.fx;drawTool();return}
+  if(d.tclose){closeTool();return}
+  if(t.id=="tfGo"){runApp(t);return}
+  if(d.newchat){chatId="";save("chat","");msgs=[];clearTimeout(aiPollT);render();$("#aiText")?.focus();return}
+  if(d.chat){loadChat(d.chat);return}
+  if(d.delchat){if(!confirm("Delete this chat?"))return;api("chat_del",{chat_id:d.delchat}).then(()=>{chats=chats.filter(c=>c.id!=d.delchat);chatId="";save("chat","");msgs=[];render()});return}
+  if(d.copymsg){const m=msgs.find(x=>x.id==d.copymsg);navigator.clipboard?.writeText(m.text).then(()=>toast("Copied"),()=>toast("Copy blocked here"));return}
+  if(d.useprompt){const txt=t.closest(".pblock").querySelector("p").textContent;if(d.useprompt=="copy"){navigator.clipboard?.writeText(txt).then(()=>toast("Prompt copied"));return}openStudio({mode:d.useprompt,prompt:txt,img:null,imgUrl:""});return}
   if(d.mode){st.mode=d.mode;st.prompt=$("#prompt").value;renderStudio();return}
   if(t.id=="clrImg"){e.preventDefault();st.img=null;st.imgUrl="";$("#imgIn").value="";renderStudio();return}
   if(d.tool!==undefined&&d.id){toolForm(d.tool,d.id);return}
   if(d.run){runTool(d.run,d.id,t);return}
   if(d.animate){const o=find(d.animate);closeModal();openStudio({mode:"video",prompt:o.prompt,img:o.video,imgUrl:o.video,ar:o.ar,model:st.model=="cine"?"cine":"swift"});return}
   if(d.fav){e.stopPropagation();favs=favs.includes(d.fav)?favs.filter(x=>x!=d.fav):[...favs,d.fav];persist();render();if($("#modal").classList.contains("on"))openModal(d.fav);return}
-  if(d.view){view=d.view;q="";save("view",view);render();scrollTo(0,0)}
+  if(d.view){view=d.view;q="";save("view",view);render();scrollTo(0,0);if(view=="ai")loadChats()}
   else if(d.studio)openStudio({proj:"",mode:d.studio=="image"?"image":st.mode});
   else if(d.cat){cat=d.cat;render()}
   else if(d.open)openModal(d.open);
@@ -439,15 +625,19 @@ document.addEventListener("click",e=>{
   else if(d.mv){st.move=d.mv;st.prompt=$("#prompt").value;renderStudio()}
   else if(d.pal){st.pal=+d.pal;st.prompt=$("#prompt").value;renderStudio()}
 });
-document.addEventListener("keydown",e=>{if(e.key=="Escape"){closeModal();closeStudio()}if(e.key=="Enter"&&e.target.dataset?.open)openModal(e.target.dataset.open)});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){closeModal();closeStudio();closeTool()}if(e.key=="Enter"&&e.target.id=="aiText"&&!e.shiftKey){e.preventDefault();aiSend()}if(e.key=="Enter"&&e.target.dataset?.open)openModal(e.target.dataset.open)});
 document.addEventListener("input",e=>{if(e.target.id=="q"){q=e.target.value.toLowerCase();const pos=e.target.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(pos,pos)}});
 document.addEventListener("submit",async e=>{if(e.target.id=="pwForm"){e.preventDefault();const pw=$("#pw").value;const btn=e.target.querySelector(".go");btn.disabled=true;
   const {data,error,message}=await api("login",{password:pw});btn.disabled=false;
   if(error){toast(message||({network:"Can't reach the Mazk server"}[error])||"Sign-in failed");return}
   tok=data.token;save("tok",tok);signedIn();toast("Signed in");return}
+  if(e.target.id=="aiForm"){e.preventDefault();aiSend();return}
   if(e.target.id=="pform"){e.preventDefault();const n=$("#pname").value.trim();if(n&&live){api("project_add",{name:n.slice(0,120)}).then(({data,error})=>{if(error){toast("Couldn't add that project");return}projects.push(data);render()})}
   else if(n){projects.push({id:"p"+Date.now(),name:n,created:Date.now()});persist();render()}}});
 $("#modal").addEventListener("click",e=>{if(e.target.id=="modal")closeModal()});
+$("#tmodal").addEventListener("click",e=>{if(e.target.id=="tmodal")closeTool()});
+document.addEventListener("change",e=>{const k=e.target.dataset?.up;if(!k)return;const f=e.target.files[0];if(!f)return;if(f.size>10*1024*1024){toast("Pictures must be under 10 MB");return}
+  const r=new FileReader();r.onload=()=>{tf.text=$("#tfText")?.value||tf.text;tf[k]={up:1,data:r.result,preview:r.result};drawTool()};r.readAsDataURL(f)});
 $("#closeStudio").onclick=closeStudio;$("#scrim").onclick=closeStudio;$("#gen").onclick=generate;
 $("#model").onchange=e=>{st.model=e.target.value;st.prompt=$("#prompt").value;renderStudio()};
 $("#proj").onchange=e=>st.proj=e.target.value;
