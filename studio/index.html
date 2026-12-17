@@ -51,6 +51,7 @@ main{padding:22px clamp(14px,3vw,36px) 80px}
   <a href="/" class="logo" style="text-decoration:none;color:inherit"><svg viewBox="0 0 100 100" width="34" height="34" aria-hidden="true"><path fill="var(--acc)" fill-rule="evenodd" d="M8 42C8 29 22 23 35 27C42 29 46 33 50 33C54 33 58 29 65 27C78 23 92 29 92 42C92 58 80 69 67 69C58 69 54 60 50 60C46 60 42 69 33 69C20 69 8 58 8 42ZM21 45C21 39 26 36 32 36C38 36 42 40 42 45C42 50 37 53 32 53C26 53 21 50 21 45ZM60 36L78 45L60 54Z"/></svg>mazk</a>
   <button class="nav" data-view="explore" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explore</span></button>
   <button class="nav" data-view="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span>My generations</span><em class="ct" id="ctMine">0</em></button>
+  <button class="nav" data-view="images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Images</span><em class="ct" id="ctImg">0</em></button>
   <button class="nav" data-view="favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Favorites</span><em class="ct" id="ctFav">0</em></button>
   <button class="nav" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h7l2 2h9v10H3z"/></svg><span>Projects</span><em class="ct" id="ctProj">0</em></button>
   <button class="nav" data-studio="1" aria-label="Create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Create</span></button>
@@ -147,25 +148,42 @@ textarea{min-height:110px;resize:vertical}
 .st-foot .cost b{color:var(--ink)}
 .drop{border:1px dashed var(--line);border-radius:10px;padding:12px;text-align:center;color:var(--mute);font-size:13px;cursor:pointer;display:block}
 .drop img{max-height:80px;border-radius:6px;display:block;margin:6px auto 0}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border:1px solid var(--line);border-radius:12px}
+.mode button{min-height:40px;border:0;border-radius:9px;background:none;color:var(--mute);font-weight:700}
+.mode button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.drop .clr{display:inline-block;margin-top:6px;font-size:12px;text-decoration:underline;color:var(--mute);background:none;border:0}
+.st-body [hidden]{display:none!important}
+.tools{display:grid;gap:8px;padding-top:6px;border-top:1px solid var(--line)}
+.tools h4{margin:0;font:700 13px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tbtn{min-height:52px;border-radius:10px;border:1px solid var(--line);background:none;text-align:left;padding:8px 12px;font-weight:600;font-size:14px;line-height:1.2}
+.tbtn small{display:block;color:var(--mute);font-weight:500;font-size:12px;margin-top:2px}
+.tbtn:hover{border-color:var(--acc)}
+.tform{display:grid;gap:8px}
+.tform textarea{min-height:80px}
+.tform .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card img.pic,.mbox img.pic{display:block;width:100%;object-fit:cover;background:#000}
 .scrim{position:fixed;inset:0;background:#0009;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
 </style>
 <aside class="studio" id="studio" aria-label="Create a shot">
-  <div class="st-head"><h2>New shot</h2><button class="x" id="closeStudio" aria-label="Close">×</button></div>
+  <div class="st-head"><h2 id="stTitle">New shot</h2><button class="x" id="closeStudio" aria-label="Close">×</button></div>
   <div class="st-body">
+    <div class="mode" id="mode" role="group" aria-label="What to make"><button data-mode="video" aria-pressed="true">Video</button><button data-mode="image" aria-pressed="false">Image</button></div>
     <div class="prev" id="prev"></div>
-    <div><label for="prompt">Describe the shot</label><textarea id="prompt" placeholder="A lone rider crests a dune at golden hour, dust trailing behind"></textarea></div>
-    <div><span class="lbl">Start frame (optional)</span><label class="drop" id="dropLbl">Drop or choose an image<input type="file" id="imgIn" accept="image/*" hidden></label></div>
+    <div><label for="prompt" id="promptLbl">Describe the shot</label><textarea id="prompt" placeholder="A lone rider crests a dune at golden hour, dust trailing behind"></textarea></div>
+    <div data-for="video"><span class="lbl">Start frame (optional): the video starts from this picture</span><label class="drop" id="dropLbl"><span id="dropTxt">Drop or choose an image</span><input type="file" id="imgIn" accept="image/png,image/jpeg,image/webp" hidden></label></div>
     <div class="row2">
-      <div><label for="model">Model</label><select class="sel" id="model"><option value="cine">Cine 4 · best detail</option><option value="swift">Swift · fast drafts</option><option value="toon">Toon · animated</option></select></div>
+      <div data-for="image" hidden><label for="istyle">Style</label><select class="sel" id="istyle"><option value="photo">Photo · realistic</option><option value="art">Art · free style</option><option value="toon">Toon · animated</option></select></div>
+      <div data-for="video"><label for="model">Model</label><select class="sel" id="model"><option value="cine">Cine 4 · best detail</option><option value="swift">Swift · fast drafts</option><option value="toon">Toon · animated</option></select></div>
       <div><label for="proj">Add to project</label><select class="sel" id="proj"></select></div>
     </div>
     <div><span class="lbl">Aspect ratio</span><div class="seg" id="ar"></div></div>
-    <div><span class="lbl">Duration</span><div class="seg" id="dur"></div></div>
-    <div><span class="lbl">Camera movement · <b id="mvName"></b></span><div class="moves" id="moves"></div></div>
+    <div data-for="video"><span class="lbl">Duration</span><div class="seg" id="dur"></div></div>
+    <div data-for="video"><span class="lbl">Camera movement · <b id="mvName"></b></span><div class="moves" id="moves"></div></div>
     <div><span class="lbl">Colour grade · <b id="palName"></b></span><div class="pals" id="pals"></div></div>
   </div>
-  <div class="st-foot"><div class="cost">Cost <b id="cost">40</b> credits</div><button class="cta" id="gen">Generate</button></div>
+  <div class="st-foot"><div class="cost"><span id="costLbl">Cost</span> <b id="cost">40</b> <span id="costWord">credits</span></div><button class="cta" id="gen">Generate</button></div>
 </aside>
 <div class="scrim" id="scrim"></div>
 
@@ -207,7 +225,12 @@ const load=(k,d)=>{try{const v=localStorage.getItem("fw_"+k);return v?JSON.parse
 const save=(k,v)=>{try{localStorage.setItem("fw_"+k,JSON.stringify(v))}catch(e){}};
 const feed=SAMPLES.map((s,i)=>({id:"s"+i,prompt:s[0],cat:s[1],pal:s[2],move:s[3],dur:s[4],ar:["16:9","9:16","1:1","4:5"][i%4],model:["cine","swift","toon"][i%3==2&&s[1]=="Anime"?2:i%2],by:CREATORS[i%8],likes:200+((i*397)%4800),seed:i*13}));
 let mine=load("mine",[]),favs=load("favs",[]),projects=load("projects",[{id:"p1",name:"Desert music video",created:Date.now()}]),credits=load("credits",1200),view=load("view","explore"),cat="All",q="";
-let st={prompt:"",model:"cine",ar:"16:9",dur:6,move:"Push in",pal:0,proj:"",img:null};
+let st={mode:"video",prompt:"",model:"cine",ar:"16:9",dur:6,move:"Push in",pal:0,proj:"",img:null,imgUrl:"",style:"photo"};
+let voices=["Rachel","Aria","Roger","George","Sarah","Brian"];
+const KIND={video:"",image:"Image",extend:"Extended",upscale:"Upscaled",voice:"Voiceover",music:"Music"};
+// Rough fal.ai prices in US dollars, shown next to each button.
+const USD={cine:.24,swift:.07,toon:.07};
+const money=n=>"$"+(n<.1?n.toFixed(3).replace(/0$/,""):n.toFixed(2));
 const API="https://api.mazkai.com/api.php";
 let tok=load("tok",""),live=false,pollT=null,signingIn=false;
 async function api(action,body={}){
@@ -217,7 +240,7 @@ async function api(action,body={}){
   return{data:j};
 }
 const palOf=g=>{const i=PALS.findIndex(p=>p[0]==g);return i<0?0:i};
-const fromRow=r=>({id:r.id,prompt:r.prompt,cat:"Mine",pal:palOf(r.grade),move:r.camera_move||"Static",dur:r.duration,ar:r.aspect_ratio,model:r.model,proj:r.project_id||"",seed:parseInt(String(r.id).slice(0,6),16)%97,status:r.status,video:r.video_url,refunded:r.refunded,at:Date.parse(r.created_at),cost:r.cost,live:true});
+const fromRow=r=>({id:r.id,kind:r.kind||"video",imgUrl:r.image_url||"",src:r.source_id||"",stage:r.stage||0,steps:r.steps||1,err:r.error||"",prompt:r.prompt,cat:"Mine",pal:palOf(r.grade),move:r.camera_move||"Static",dur:r.duration,ar:r.aspect_ratio,model:r.model,proj:r.project_id||"",seed:parseInt(String(r.id).slice(0,6),16)%97,status:r.status,video:r.video_url,refunded:r.refunded,at:Date.parse(r.created_at),cost:r.cost,live:true});
 function modeBar(){
   const b=$("#modeBar");if(!b)return;
   if(live)b.innerHTML=`<span><b>Real videos on.</b> Signed in as the owner.</span><span class="sp"><button id="signOut">Sign out</button></span>`;
@@ -227,7 +250,7 @@ function modeBar(){
 }
 async function loadLive(){
   const {data,error}=await api("me");if(error){if(live)toast("Couldn't load your shots. Refresh to try again.");return}
-  credits=data.credits;mine=data.generations.map(fromRow);projects=data.projects;
+  credits=data.credits;mine=data.generations.map(fromRow);projects=data.projects;if(data.voices)voices=data.voices;
   render();poll();
   if(!data.fal_ready)toast("Add your fal.ai key on Hostinger to switch on real videos");
 }
@@ -241,18 +264,22 @@ function poll(){
     for(const m of mine.filter(x=>x.status=="rendering")){
       try{const {data}=await api("status",{id:m.id});
         if(data&&data.generation){const n=fromRow(data.generation);const was=m.status;Object.assign(m,n);
-          if(was!="done"&&n.status=="done")toast("Your shot is ready");
-          if(was!="failed"&&n.status=="failed"){toast("A render failed. Your credits were refunded.");refreshCredits()}}}catch(e){}
+          if(was!="done"&&n.status=="done")toast(n.kind=="image"?"Your image is ready":"Your "+(KIND[n.kind]||"shot").toLowerCase()+(n.kind=="video"?"":" clip")+" is ready");
+          if(was!="failed"&&n.status=="failed")toast("Failed: "+(n.err||"unknown error").slice(0,90))}}catch(e){}
     }
     if(!$("#modal").classList.contains("on"))render();
     poll();
-  },8000);
+  },mine.some(m=>m.status=="rendering"&&m.kind=="image")?3000:8000);
 }
 async function generateLive(){
-  const c=RATE[st.model]*st.dur;
-  if(c>credits){toast("Not enough credits for this shot");return}
   const btn=$("#gen");btn.disabled=true;btn.textContent="Starting…";
-  const {data,error,message}=await api("generate",{prompt:st.prompt,model:st.model,camera_move:st.move,grade:PALS[st.pal][0],aspect_ratio:st.ar,duration:st.dur,project_id:st.proj||null});
+  let res;
+  if(st.mode=="image")res=await api("image",{prompt:st.prompt,style:st.style,grade:PALS[st.pal][0],aspect_ratio:st.ar,project_id:st.proj||null});
+  else{
+    if(st.img&&!st.imgUrl&&st.img.startsWith("data:")){btn.textContent="Uploading picture…";const u=await api("upload",{data:st.img});if(u.error){btn.disabled=false;btn.textContent="Generate";toast(u.message||"Couldn't upload the picture");return}st.imgUrl=u.data.url}
+    res=await api("generate",{prompt:st.prompt,model:st.model,camera_move:st.move,grade:PALS[st.pal][0],aspect_ratio:st.ar,duration:st.dur,project_id:st.proj||null,image_url:st.imgUrl||""});
+  }
+  const {data,error,message}=res;
   btn.disabled=false;btn.textContent="Generate";
   if(error){
     let msg="Couldn't start the render. Try again.";
@@ -260,9 +287,10 @@ async function generateLive(){
     toast(msg);return;
   }
   credits=data.credits;const g=fromRow(data.generation);mine.unshift(g);
-  if(g.status=="failed"){closeStudio();view="mine";render();toast("fal.ai refused it: "+(data.generation.error||"unknown error"));return}
-  if(st.img)setTimeout(()=>toast("Start frames are demo-only for now: this shot uses your text"),2600);
-  closeStudio();view="mine";render();toast("Rendering started: real videos take 1 to 3 minutes");poll();
+  view=g.kind=="image"?"images":"mine";
+  if(g.status=="failed"){closeStudio();render();toast("fal.ai refused it: "+(data.generation.error||"unknown error"));return}
+  st.img=null;st.imgUrl="";
+  closeStudio();render();toast(g.kind=="image"?"Making your image: about 10 seconds":"Rendering started: real videos take 1 to 3 minutes");poll();
 }
 
 function shot(o,extra=""){
@@ -273,12 +301,12 @@ function shot(o,extra=""){
 }
 const allItems=()=>[...mine,...feed];
 const find=id=>allItems().find(x=>x.id==id);
-function media(o,controls){return o.video?`<video src="${esc(o.video)}" muted loop autoplay playsinline ${controls?"controls":""} style="aspect-ratio:${o.ar.replace(":","/")}"></video>`:shot(o)}
+function media(o,controls){if(o.kind=="image")return o.video?`<img class="pic" src="${esc(o.video)}" alt="${esc(o.prompt)}" loading="lazy" style="aspect-ratio:${o.ar.replace(":","/")}">`:shot(o);return o.video?`<video src="${esc(o.video)}" muted loop autoplay playsinline ${controls?"controls":""} style="aspect-ratio:${o.ar.replace(":","/")}"></video>`:shot(o)}
 function card(o){
   const busy=o.status=="rendering",pct=o.live?Math.min(95,Math.round((Date.now()-o.at)/1500)):o.pct;
-  return `<div class="card" tabindex="0" role="button" data-open="${o.id}" aria-label="${esc(o.prompt)}">${media(o)}<span class="tag">${esc(o.move)} · ${o.dur}s</span><button class="heart ${favs.includes(o.id)?"on":""}" data-fav="${o.id}" aria-label="Favorite">♥</button>${busy?`<div class="prog">${o.live?"Rendering…":"Rendering "+Math.round(pct)+"%"}<i style="width:${pct}%"></i></div>`:""}${o.status=="failed"?`<div class="prog">Failed · credits refunded</div>`:""}<div class="meta">${esc(o.prompt)}<br><small>${o.by?"@"+esc(o.by)+" · "+o.likes.toLocaleString()+" likes":MODELS[o.model]+" · "+o.ar}</small></div></div>`;
+  return `<div class="card" tabindex="0" role="button" data-open="${o.id}" aria-label="${esc(o.prompt)}">${media(o)}<span class="tag">${o.kind&&o.kind!="video"?esc(KIND[o.kind])+(o.kind=="image"?"":" · "+o.dur+"s"):esc(o.move)+" · "+o.dur+"s"}</span><button class="heart ${favs.includes(o.id)?"on":""}" data-fav="${o.id}" aria-label="Favorite">♥</button>${busy?`<div class="prog">${o.live?(o.steps>1?`Working… step ${o.stage+1} of ${o.steps}`:o.kind=="image"?"Painting…":"Rendering…"):"Rendering "+Math.round(pct)+"%"}<i style="width:${pct}%"></i></div>`:""}${o.status=="failed"?`<div class="prog" title="${esc(o.err)}">Failed${o.live?"":" · credits refunded"}</div>`:""}<div class="meta">${esc(o.prompt)}<br><small>${o.by?"@"+esc(o.by)+" · "+o.likes.toLocaleString()+" likes":MODELS[o.model]+" · "+o.ar}</small></div></div>`;
 }
-function counts(){$("#ctMine").textContent=mine.length;$("#ctFav").textContent=favs.length;$("#ctProj").textContent=projects.length;$("#credNum").textContent=live&&credits>=100000?"Unlimited":credits.toLocaleString();$("#credBar").style.width=(live&&credits>=100000?100:Math.max(0,Math.min(100,credits/12)))+"%"}
+function counts(){$("#ctMine").textContent=mine.filter(m=>m.kind!="image").length;$("#ctImg").textContent=mine.filter(m=>m.kind=="image").length;$("#ctFav").textContent=favs.length;$("#ctProj").textContent=projects.length;$("#credNum").textContent=live&&credits>=100000?"Unlimited":credits.toLocaleString();$("#credBar").style.width=(live&&credits>=100000?100:Math.max(0,Math.min(100,credits/12)))+"%"}
 const match=o=>(cat=="All"||o.cat==cat)&&(!q||(o.prompt+" "+o.move+" "+(o.cat||"")).toLowerCase().includes(q));
 const matchQ=o=>!q||(o.prompt+" "+o.move+" "+(o.cat||"")).toLowerCase().includes(q);
 function render(){
@@ -290,18 +318,29 @@ function render(){
     h=top("Explore")+`<div class="chips">${CATS.map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c==cat}">${c}</button>`).join("")}</div>`+
     (cat=="All"&&!q?`<div class="hero">${shot({...hero,ar:null},"height:100%;aspect-ratio:auto")}<div class="cap"><h2>Bring your stories to life</h2><p>Direct every shot: 32 camera moves, 10 colour grades, start frames and projects that hold whole scenes together.</p><button class="cta" data-studio="1">Start creating</button><button class="ghost" data-remix="${hero.id}">Remix this shot</button></div></div>`:"")+
     `<p class="label">Community feed below is sample content.</p>`+(list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>No shots match</h3>Try another style or clear the search.</div>`);
+  }else if(view=="images"){
+    const list=mine.filter(m=>m.kind=="image"&&matchQ(m));
+    h=top("Images")+(list.length?`<p class="label">Open an image and press <b>Animate</b> to turn it into a video.</p><div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>No images yet</h3><p>Make still images from text, then animate them into videos.</p><button class="cta" data-studio="image">Make an image</button></div>`);
   }else if(view=="mine"){
-    const list=mine.filter(matchQ);
+    const list=mine.filter(m=>m.kind!="image"&&matchQ(m));
     h=top("My generations")+(list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>Nothing rendered yet</h3><p>Your shots appear here as they render.</p><button class="cta" data-studio="1">Create your first shot</button></div>`);
   }else if(view=="favs"){
     const list=allItems().filter(o=>favs.includes(o.id)&&matchQ(o));
     h=top("Favorites")+(list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>No favorites yet</h3>Tap the heart on any shot to save it here.</div>`);
   }else{
-    h=`<div class="top"><h1>Projects</h1></div><form class="inline" id="pform" style="max-width:520px;margin-bottom:20px"><input id="pname" placeholder="Name a new project" aria-label="Project name"><button class="cta">Add</button></form><div class="pgrid">${projects.map(p=>{const sh=mine.filter(m=>m.proj==p.id);return `<div class="pcard"><div class="strip">${sh.slice(0,4).map(s=>shot({...s,ar:null},"height:100%;aspect-ratio:auto")).join("")}${Array(Math.max(0,4-sh.length)).fill('<div class="none"></div>').join("")}</div><h3>${esc(p.name)}</h3><small>${sh.length} shot${sh.length==1?"":"s"} · ${sh.reduce((a,b)=>a+b.dur,0)}s total</small><div class="inline"><button class="btn2" data-addto="${p.id}">Add shot</button><button class="btn2" data-delp="${p.id}" aria-label="Delete project">Delete</button></div></div>`}).join("")||'<div class="empty"><h3>No projects</h3>Group shots into scenes for one story.</div>'}</div>`;
+    h=`<div class="top"><h1>Projects</h1></div><form class="inline" id="pform" style="max-width:520px;margin-bottom:20px"><input id="pname" placeholder="Name a new project" aria-label="Project name"><button class="cta">Add</button></form><div class="pgrid">${projects.map(p=>{const sh=mine.filter(m=>m.proj==p.id&&m.kind!="image");return `<div class="pcard"><div class="strip">${sh.slice(0,4).map(s=>shot({...s,ar:null},"height:100%;aspect-ratio:auto")).join("")}${Array(Math.max(0,4-sh.length)).fill('<div class="none"></div>').join("")}</div><h3>${esc(p.name)}</h3><small>${sh.length} shot${sh.length==1?"":"s"} · ${sh.reduce((a,b)=>a+b.dur,0)}s total</small><div class="inline"><button class="btn2" data-addto="${p.id}">Add shot</button><button class="btn2" data-delp="${p.id}" aria-label="Delete project">Delete</button></div></div>`}).join("")||'<div class="empty"><h3>No projects</h3>Group shots into scenes for one story.</div>'}</div>`;
   }
   $("#view").innerHTML=h;counts();
 }
 function renderStudio(){
+  const im=st.mode=="image";
+  document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode==st.mode));
+  document.querySelectorAll("#studio [data-for]").forEach(e=>e.hidden=e.dataset.for!=st.mode);
+  $("#stTitle").textContent=im?"New image":"New shot";
+  $("#promptLbl").textContent=im?"Describe the image":"Describe the shot";
+  $("#prompt").placeholder=im?"A neon-lit noodle bar on a rainy Tokyo street at night, steam rising":"A lone rider crests a dune at golden hour, dust trailing behind";
+  $("#istyle").value=st.style;
+  $("#dropTxt").innerHTML=st.img?`Start frame added <img src="${esc(st.img)}" alt=""><button type="button" class="clr" id="clrImg">Remove picture</button>`:"Drop or choose an image";
   $("#ar").innerHTML=["16:9","9:16","1:1","4:5","21:9"].map(a=>`<button data-ar="${a}" aria-pressed="${st.ar==a}">${a}</button>`).join("");
   $("#dur").innerHTML=[4,6,8,10].map(d=>`<button data-dur="${d}" aria-pressed="${st.dur==d}">${d}s</button>`).join("");
   $("#moves").innerHTML=MOVES.map(m=>`<button class="mv" data-mv="${m[0]}" aria-pressed="${st.move==m[0]}">${shot({pal:st.pal,move:m[0],seed:4,ar:null},"height:54px;aspect-ratio:auto")}<span>${m[0]}</span></button>`).join("");
@@ -309,15 +348,51 @@ function renderStudio(){
   $("#proj").innerHTML=`<option value="">No project</option>`+projects.map(p=>`<option value="${p.id}" ${st.proj==p.id?"selected":""}>${esc(p.name)}</option>`).join("");
   $("#model").value=st.model;$("#prompt").value=st.prompt;
   $("#mvName").textContent=st.move;$("#palName").textContent=PALS[st.pal][0];
-  $("#prev").innerHTML=shot({pal:st.pal,move:st.move,seed:4,ar:null,img:st.img});
-  $("#cost").textContent=RATE[st.model]*st.dur;
+  $("#prev").innerHTML=shot({pal:st.pal,move:im?"Static":st.move,seed:4,ar:null,img:st.img});
+  $("#cost").textContent=live?(im?"about $0.03":"about "+money(USD[st.model]*(st.model=="cine"?st.dur:(st.dur<=7?5:10)))):(im?2:RATE[st.model]*st.dur);
+  $("#costWord").textContent=live?"":"credits";$("#costLbl").textContent=live?"Cost":"Cost";
 }
 function openStudio(o){if(o)Object.assign(st,o);renderStudio();$("#studio").classList.add("open");$("#scrim").classList.add("on");setTimeout(()=>$("#prompt").focus(),250)}
 function closeStudio(){$("#studio").classList.remove("open");$("#scrim").classList.remove("on")}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2400)}
+function toolsFor(o){
+  if(!o.live||o.status!="done"||!o.video)return "";
+  if(o.kind=="image")return `<div class="tools"><h4>Use this image</h4><div class="tgrid"><button class="tbtn" data-animate="${o.id}">Animate<small>Turn it into a video</small></button><a class="tbtn" style="text-decoration:none;color:inherit" href="${esc(o.video)}" target="_blank" rel="noopener" download>Download<small>Full-size JPG</small></a></div></div>`;
+  const sec=o.model=="cine"?.24:.07;
+  return `<div class="tools" id="tools"><h4>Tools</h4><div class="tgrid">
+    <button class="tbtn" data-tool="extend" data-id="${o.id}">Extend +5s<small>about ${money(sec*5)}</small></button>
+    <button class="tbtn" data-tool="upscale" data-id="${o.id}">Upscale 2×<small>sharper, bigger</small></button>
+    <button class="tbtn" data-tool="voice" data-id="${o.id}">Voiceover<small>about $0.01–0.05</small></button>
+    <button class="tbtn" data-tool="music" data-id="${o.id}">Add music<small>about $0.20</small></button>
+  </div><div id="tform"></div></div>`;
+}
+function toolForm(kind,id){
+  const f=$("#tform");if(!f)return;
+  const go=`<button class="cta" data-run="${kind}" data-id="${id}">Start</button><button class="btn2" data-tool="" data-id="${id}">Cancel</button>`;
+  if(kind=="extend")f.innerHTML=`<div class="tform"><label for="tIn">What happens next? (optional)</label><textarea id="tIn" placeholder="The rider reaches the top and looks out over a city"></textarea><div class="row">${go}</div></div>`;
+  else if(kind=="voice")f.innerHTML=`<div class="tform"><label for="tIn">What should the voice say?</label><textarea id="tIn" maxlength="1500" placeholder="Every legend starts with a single step."></textarea><div class="row"><select class="sel" id="tVoice" style="width:auto;flex:1" aria-label="Voice">${voices.map(v=>`<option>${v}</option>`).join("")}</select>${go}</div><small style="color:var(--mute)">This replaces the clip's own sound.</small></div>`;
+  else if(kind=="music")f.innerHTML=`<div class="tform"><label for="tIn">Music style</label><textarea id="tIn" maxlength="400" placeholder="Epic orchestral build with drums, hopeful ending"></textarea><div class="row">${go}</div><small style="color:var(--mute)">This replaces the clip's own sound.</small></div>`;
+  else if(kind=="upscale")f.innerHTML=`<div class="tform"><p style="margin:0;color:var(--mute)">Makes a new copy at twice the size. The original stays.</p><div class="row">${go}</div></div>`;
+  else f.innerHTML="";
+  $("#tIn")?.focus();
+}
+async function runTool(kind,id,btn){
+  const body={id};
+  const t=$("#tIn")?.value.trim()||"";
+  if(kind=="voice"){if(!t){toast("Type what the voice should say");return}body.text=t;body.voice=$("#tVoice").value}
+  else if(t)body.prompt=t;
+  btn.disabled=true;btn.textContent="Starting…";
+  const {data,error,message}=await api(kind,body);
+  btn.disabled=false;btn.textContent="Start";
+  if(error){toast(message||({network:"Can't reach the Mazk server",daily_cap:"Daily limit reached"}[error])||"Couldn't start that");return}
+  const g=fromRow(data.generation);mine.unshift(g);closeModal();view="mine";render();
+  if(g.status=="failed"){toast("fal.ai refused it: "+(g.err||"unknown error"));return}
+  toast({extend:"Extending: about 2 to 4 minutes",upscale:"Upscaling: a few minutes",voice:"Adding the voiceover: about a minute",music:"Making the music: about a minute"}[kind]);poll();
+}
 function openModal(id){
   const o=find(id);if(!o)return;
-  $("#mbox").innerHTML=`${o.video?media(o,true):shot({...o,ar:null},"aspect-ratio:auto")}<div class="minfo"><h3>${esc(o.move)} shot</h3><p>${esc(o.prompt)}</p><dl class="kv"><dt>Model</dt><dd>${MODELS[o.model]}</dd><dt>Grade</dt><dd>${PALS[o.pal][0]}</dd><dt>Aspect</dt><dd>${o.ar}</dd><dt>Length</dt><dd>${o.dur}s</dd>${o.by?`<dt>Creator</dt><dd>@${esc(o.by)}</dd>`:""}</dl><div class="mact"><button class="cta" data-remix="${o.id}">Remix</button><button class="btn2" data-copy="${o.id}">Copy prompt</button>${o.video?`<a class="btn2" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(o.video)}" target="_blank" rel="noopener">Open video</a>`:""}<button class="btn2" data-fav="${o.id}">${favs.includes(o.id)?"Unfavorite":"Favorite"}</button>${o.by?"":`<button class="btn2" data-del="${o.id}">Delete</button>`}<button class="btn2" data-close="1">Close</button></div></div>`;
+  const title=o.kind=="image"?"Image":o.kind&&o.kind!="video"?KIND[o.kind]+" clip":esc(o.move)+" shot";
+  $("#mbox").innerHTML=`${o.video?media(o,true):shot({...o,ar:null},"aspect-ratio:auto")}<div class="minfo"><h3>${title}</h3><p>${esc(o.prompt)}</p><dl class="kv">${o.kind=="image"?"":`<dt>Model</dt><dd>${MODELS[o.model]||"-"}</dd>`}<dt>Grade</dt><dd>${PALS[o.pal][0]}</dd><dt>Aspect</dt><dd>${o.ar}</dd>${o.kind=="image"?"":`<dt>Length</dt><dd>${o.dur}s</dd>`}${o.src?`<dt>Made from</dt><dd><button class="btn2" style="min-height:30px;padding:0 10px" data-open="${o.src}">Original clip</button></dd>`:""}${o.status=="failed"&&o.err?`<dt>Error</dt><dd>${esc(o.err)}</dd>`:""}${o.by?`<dt>Creator</dt><dd>@${esc(o.by)}</dd>`:""}</dl>${toolsFor(o)}<div class="mact">${o.kind=="image"?"":`<button class="cta" data-remix="${o.id}">Remix</button>`}<button class="btn2" data-copy="${o.id}">Copy prompt</button>${o.video?`<a class="btn2" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(o.video)}" target="_blank" rel="noopener">${o.kind=="image"?"Open image":"Open video"}</a>`:""}<button class="btn2" data-fav="${o.id}">${favs.includes(o.id)?"Unfavorite":"Favorite"}</button>${o.by?"":`<button class="btn2" data-del="${o.id}">Delete</button>`}<button class="btn2" data-close="1">Close</button></div></div>`;
   $("#modal").classList.add("on");
 }
 const closeModal=()=>$("#modal").classList.remove("on");
@@ -325,6 +400,7 @@ function generate(){
   st.prompt=$("#prompt").value.trim();
   if(!st.prompt){toast("Describe the shot first");$("#prompt").focus();return}
   if(live)return generateLive();
+  if(st.mode=="image"){toast("Images need the owner sign-in");return}
   const c=RATE[st.model]*st.dur;
   if(c>credits){toast("Not enough credits for this shot");return}
   credits-=c;save("credits",credits);
@@ -340,12 +416,17 @@ document.addEventListener("click",e=>{
   if(t.id=="signIn"){signingIn=true;modeBar();$("#pw")?.focus();return}
   if(t.id=="pwCancel"){signingIn=false;modeBar();return}
   if(t.id=="signOut"){api("logout");signedOut();return}
+  if(d.mode){st.mode=d.mode;st.prompt=$("#prompt").value;renderStudio();return}
+  if(t.id=="clrImg"){e.preventDefault();st.img=null;st.imgUrl="";$("#imgIn").value="";renderStudio();return}
+  if(d.tool!==undefined&&d.id){toolForm(d.tool,d.id);return}
+  if(d.run){runTool(d.run,d.id,t);return}
+  if(d.animate){const o=find(d.animate);closeModal();openStudio({mode:"video",prompt:o.prompt,img:o.video,imgUrl:o.video,ar:o.ar,model:st.model=="cine"?"cine":"swift"});return}
   if(d.fav){e.stopPropagation();favs=favs.includes(d.fav)?favs.filter(x=>x!=d.fav):[...favs,d.fav];persist();render();if($("#modal").classList.contains("on"))openModal(d.fav);return}
   if(d.view){view=d.view;q="";save("view",view);render();scrollTo(0,0)}
-  else if(d.studio)openStudio({proj:""});
+  else if(d.studio)openStudio({proj:"",mode:d.studio=="image"?"image":st.mode});
   else if(d.cat){cat=d.cat;render()}
   else if(d.open)openModal(d.open);
-  else if(d.remix){const o=find(d.remix);closeModal();openStudio({prompt:o.prompt,pal:o.pal,move:o.move,dur:Math.min(10,o.dur),ar:o.ar,model:o.model})}
+  else if(d.remix){const o=find(d.remix);closeModal();openStudio({mode:"video",img:null,imgUrl:"",prompt:o.prompt,pal:o.pal,move:o.move,dur:Math.min(10,o.dur),ar:o.ar,model:o.model})}
   else if(d.copy){const o=find(d.copy);navigator.clipboard?.writeText(o.prompt).then(()=>toast("Prompt copied"),()=>toast("Copy blocked here"))}
   else if(d.del&&live){const id=d.del;api("delete",{id}).then(({error})=>{if(error){toast("Couldn't delete that shot");return}mine=mine.filter(m=>m.id!=id);favs=favs.filter(f=>f!=id);persist();closeModal();render();toast("Shot deleted")})}
   else if(d.del){mine=mine.filter(m=>m.id!=d.del);favs=favs.filter(f=>f!=d.del);persist();closeModal();render();toast("Shot deleted")}
@@ -370,8 +451,9 @@ $("#modal").addEventListener("click",e=>{if(e.target.id=="modal")closeModal()});
 $("#closeStudio").onclick=closeStudio;$("#scrim").onclick=closeStudio;$("#gen").onclick=generate;
 $("#model").onchange=e=>{st.model=e.target.value;st.prompt=$("#prompt").value;renderStudio()};
 $("#proj").onchange=e=>st.proj=e.target.value;
+$("#istyle").onchange=e=>{st.style=e.target.value};
 $("#newProj").onclick=()=>{view="projects";render();setTimeout(()=>$("#pname")?.focus(),50)};
-$("#imgIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{st.img=r.result;st.prompt=$("#prompt").value;renderStudio();$("#dropLbl").firstChild.textContent="Start frame added · choose another"};r.readAsDataURL(f)};
+$("#imgIn").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>10*1024*1024){toast("Pictures must be under 10 MB");return}const r=new FileReader();r.onload=()=>{st.img=r.result;st.imgUrl="";st.prompt=$("#prompt").value;renderStudio()};r.readAsDataURL(f)};
 mine.forEach(m=>{if(m.status=="rendering")m.status="done"});
 render();modeBar();
 if(tok)signedIn();
