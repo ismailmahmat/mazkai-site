@@ -166,6 +166,11 @@ textarea{min-height:110px;resize:vertical}
 .tform textarea{min-height:80px}
 .tform .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .card img.pic,.mbox img.pic{display:block;width:100%;object-fit:cover;background:#000}
+.aud{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:14px;aspect-ratio:16/10;background:radial-gradient(120% 90% at 20% 0%,#3a1d6b,#0b0616 70%);color:#fff}
+.aud .wave{flex:1;display:flex;align-items:center;gap:3px}.aud .wave i{flex:1;background:#b9a4ff;border-radius:2px;opacity:.85}
+.aud audio{width:100%;height:36px}.mbox .aud{aspect-ratio:16/7}
+.picker .apick{font-size:28px;background:radial-gradient(120% 90% at 20% 0%,#3a1d6b,#0b0616 70%);color:#fff}
+.vid-in{display:flex;gap:8px;align-items:center}.vid-in input{flex:1}
 .tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .tcard{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:0;overflow:hidden;text-align:left;display:grid}
 .tcard .art{height:110px;display:grid;place-items:center;font-size:40px;background:linear-gradient(135deg,var(--g1),var(--g2))}
@@ -290,7 +295,10 @@ let voices=["Rachel","Aria","Roger","George","Sarah","Brian"],effects=["Explosio
 const YT="https://api.mazkai.com/yt.php";
 let accts=[],acctReady=false,redirectUri="",acctStats={};
 let chats=[],chatId=load("chat",""),msgs=[],aiPollT=null,deep=false,tf=null;
-const KIND={video:"",image:"Image",extend:"Extended",upscale:"Upscaled",voice:"Voiceover",music:"Music",avatar:"Talking photo",lipsync:"Lipsync"};
+const KIND={video:"",image:"Image",extend:"Extended",upscale:"Upscaled",voice:"Voiceover",music:"Music",avatar:"Talking photo",lipsync:"Lipsync",audio:"Audio",dub:"Dubbed",clean:"Clean audio",voicechg:"New voice"};
+const LANGN={en:"English",ar:"Arabic",fr:"French",es:"Spanish",de:"German",it:"Italian",pt:"Portuguese",tr:"Turkish",hi:"Hindi",ur:"Urdu",id:"Indonesian",ja:"Japanese",ko:"Korean",zh:"Chinese",ru:"Russian",nl:"Dutch",pl:"Polish",sv:"Swedish"};
+let langs=Object.keys(LANGN);
+const langSel=(id,cur,auto)=>`<select class="sel" id="${id}" aria-label="Language">${auto?`<option value="">${auto}</option>`:""}${langs.map(l=>`<option value="${l}" ${cur==l?"selected":""}>${LANGN[l]||l}</option>`).join("")}</select>`;
 // Rough fal.ai prices in US dollars, shown next to each button.
 const USD={cine:.24,swift:.07,toon:.07};
 const money=n=>"$"+(n<.1?n.toFixed(3).replace(/0$/,""):n.toFixed(2));
@@ -313,7 +321,7 @@ function modeBar(){
 }
 async function loadLive(){
   const {data,error}=await api("me");if(error){if(live)toast("Couldn't load your shots. Refresh to try again.");return}
-  credits=data.credits;mine=data.generations.map(fromRow);projects=data.projects;if(data.voices)voices=data.voices;if(data.effects)effects=data.effects;aiReady=data.ai_ready!==false;
+  credits=data.credits;mine=data.generations.map(fromRow);projects=data.projects;if(data.voices)voices=data.voices;if(data.effects)effects=data.effects;if(data.langs)langs=data.langs;aiReady=data.ai_ready!==false;
   render();poll();
   if(!data.fal_ready)toast("Add your fal.ai key on Hostinger to switch on real videos");
 }
@@ -364,10 +372,11 @@ function shot(o,extra=""){
 }
 const allItems=()=>[...mine,...feed];
 const find=id=>allItems().find(x=>x.id==id);
-function media(o,controls){if(o.kind=="image")return o.video?`<img class="pic" src="${esc(o.video)}" alt="${esc(o.prompt)}" loading="lazy" style="aspect-ratio:${o.ar.replace(":","/")}">`:shot(o);return o.video?`<video src="${esc(o.video)}" muted loop autoplay playsinline ${controls?"controls":""} style="aspect-ratio:${o.ar.replace(":","/")}"></video>`:shot(o)}
+function wave(seed){let x=seed||7,h="";for(let i=0;i<34;i++){x=(x*9301+49297)%233280;h+=`<i style="height:${18+x/233280*70}%"></i>`}return h}
+function media(o,controls){if(o.kind=="audio")return `<div class="aud"><div class="wave" aria-hidden="true">${wave(o.seed)}</div>${o.video?`<audio src="${esc(o.video)}" controls preload="none"></audio>`:""}</div>`;if(o.kind=="image")return o.video?`<img class="pic" src="${esc(o.video)}" alt="${esc(o.prompt)}" loading="lazy" style="aspect-ratio:${o.ar.replace(":","/")}">`:shot(o);return o.video?`<video src="${esc(o.video)}" muted loop autoplay playsinline ${controls?"controls":""} style="aspect-ratio:${o.ar.replace(":","/")}"></video>`:shot(o)}
 function card(o){
   const busy=o.status=="rendering",pct=o.live?Math.min(95,Math.round((Date.now()-o.at)/1500)):o.pct;
-  return `<div class="card" tabindex="0" role="button" data-open="${o.id}" aria-label="${esc(o.prompt)}">${media(o)}<span class="tag">${o.kind&&o.kind!="video"?esc(KIND[o.kind])+(o.kind=="image"?"":" · "+o.dur+"s"):esc(o.move)+" · "+o.dur+"s"}</span><button class="heart ${favs.includes(o.id)?"on":""}" data-fav="${o.id}" aria-label="Favorite">♥</button>${busy?`<div class="prog">${o.live?(o.steps>1?`Working… step ${o.stage+1} of ${o.steps}`:o.kind=="image"?"Painting…":"Rendering…"):"Rendering "+Math.round(pct)+"%"}<i style="width:${pct}%"></i></div>`:""}${o.status=="failed"?`<div class="prog" title="${esc(o.err)}">Failed${o.live?"":" · credits refunded"}</div>`:""}<div class="meta">${esc(o.prompt)}<br><small>${o.by?"@"+esc(o.by)+" · "+o.likes.toLocaleString()+" likes":MODELS[o.model]+" · "+o.ar}</small></div></div>`;
+  return `<div class="card" tabindex="0" role="button" data-open="${o.id}" aria-label="${esc(o.prompt)}">${media(o)}<span class="tag">${o.kind&&o.kind!="video"?esc(KIND[o.kind])+(o.kind=="image"?"":" · "+o.dur+"s"):esc(o.move)+" · "+o.dur+"s"}</span><button class="heart ${favs.includes(o.id)?"on":""}" data-fav="${o.id}" aria-label="Favorite">♥</button>${busy?`<div class="prog">${o.live?(o.steps>1?`Working… step ${o.stage+1} of ${o.steps}`:o.kind=="image"?"Painting…":"Rendering…"):"Rendering "+Math.round(pct)+"%"}<i style="width:${pct}%"></i></div>`:""}${o.status=="failed"?`<div class="prog" title="${esc(o.err)}">Failed${o.live?"":" · credits refunded"}</div>`:""}<div class="meta">${esc(o.prompt)}<br><small>${o.by?"@"+esc(o.by)+" · "+o.likes.toLocaleString()+" likes":o.kind=="audio"?"ElevenLabs audio":o.model=="import"?"Your upload · "+o.ar:(MODELS[o.model]||o.model)+" · "+o.ar}</small></div></div>`;
 }
 function counts(){$("#ctMine").textContent=mine.filter(m=>m.kind!="image").length;$("#ctImg").textContent=mine.filter(m=>m.kind=="image").length;$("#ctFav").textContent=favs.length;$("#ctProj").textContent=projects.length;$("#credNum").textContent=live&&credits>=100000?"Unlimited":credits.toLocaleString();$("#credBar").style.width=(live&&credits>=100000?100:Math.max(0,Math.min(100,credits/12)))+"%"}
 const match=o=>(cat=="All"||o.cat==cat)&&(!q||(o.prompt+" "+o.move+" "+(o.cat||"")).toLowerCase().includes(q));
@@ -427,6 +436,7 @@ function closeStudio(){$("#studio").classList.remove("open");$("#scrim").classLi
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2400)}
 function toolsFor(o){
   if(!o.live||o.status!="done"||!o.video)return "";
+  if(o.kind=="audio")return `<div class="tools"><h4>ElevenLabs tools</h4><div class="tgrid"><button class="tbtn" data-eltool="vchange" data-id="${o.id}">Voice changer<small>Say it in another voice</small></button><button class="tbtn" data-eltool="clean" data-id="${o.id}">Clean audio<small>Remove noise and music</small></button><button class="tbtn" data-eltool="dub" data-id="${o.id}">Dub<small>Translate the speech</small></button>${o.video?`<a class="tbtn" style="text-decoration:none;color:inherit" href="${esc(o.video)}" target="_blank" rel="noopener" download>Download<small>Audio file</small></a>`:""}</div></div>`;
   if(o.kind=="image")return `<div class="tools"><h4>Use this image</h4><div class="tgrid"><button class="tbtn" data-animate="${o.id}">Animate<small>Turn it into a video</small></button><button class="tbtn" data-withimg="effect" data-id="${o.id}">Effects<small>Explosion, melt…</small></button><button class="tbtn" data-withimg="edit" data-id="${o.id}">Edit<small>Change it with words</small></button><button class="tbtn" data-withimg="avatar" data-id="${o.id}">Talking photo<small>Make it speak</small></button><button class="tbtn" data-withimg="faceswap" data-id="${o.id}">Face swap<small>Put a face in</small></button><button class="tbtn" data-withimg="cutout" data-id="${o.id}">Remove background<small>Cut-out PNG</small></button><button class="tbtn" data-withimg="product" data-id="${o.id}">Product ad<small>Studio shot</small></button><a class="tbtn" style="text-decoration:none;color:inherit" href="${esc(o.video)}" target="_blank" rel="noopener" download>Download<small>Full size</small></a></div></div>`;
   const sec=o.model=="cine"?.24:.07;
   return `<div class="tools" id="tools"><h4>Tools</h4><div class="tgrid">
@@ -435,6 +445,9 @@ function toolsFor(o){
     <button class="tbtn" data-tool="voice" data-id="${o.id}">Voiceover<small>about $0.01–0.05</small></button>
     <button class="tbtn" data-tool="music" data-id="${o.id}">Add music<small>about $0.20</small></button>
     <button class="tbtn" data-lips="${o.id}">Lipsync<small>New words, matching lips</small></button>
+    <button class="tbtn" data-eltool="vchange" data-id="${o.id}">Voice changer<small>Swap the speaker's voice</small></button>
+    <button class="tbtn" data-eltool="clean" data-id="${o.id}">Clean audio<small>Remove background noise</small></button>
+    <button class="tbtn" data-eltool="dub" data-id="${o.id}">Dub<small>Translate to another language</small></button>
     <button class="tbtn" data-ytpost="${o.id}">Post to YouTube<small>${accts.length?"to "+accts.length+" channel"+(accts.length>1?"s":""):"connect first"}</small></button>
   </div><div id="tform"></div></div>`;
 }
@@ -442,7 +455,7 @@ function toolForm(kind,id){
   const f=$("#tform");if(!f)return;
   const go=`<button class="cta" data-run="${kind}" data-id="${id}">Start</button><button class="btn2" data-tool="" data-id="${id}">Cancel</button>`;
   if(kind=="extend")f.innerHTML=`<div class="tform"><label for="tIn">What happens next? (optional)</label><textarea id="tIn" placeholder="The rider reaches the top and looks out over a city"></textarea><div class="row">${go}</div></div>`;
-  else if(kind=="voice")f.innerHTML=`<div class="tform"><label for="tIn">What should the voice say?</label><textarea id="tIn" maxlength="1500" placeholder="Every legend starts with a single step."></textarea><div class="row"><select class="sel" id="tVoice" style="width:auto;flex:1" aria-label="Voice">${voices.map(v=>`<option>${v}</option>`).join("")}</select>${go}</div><small style="color:var(--mute)">This replaces the clip's own sound.</small></div>`;
+  else if(kind=="voice")f.innerHTML=`<div class="tform"><label for="tIn">What should the voice say?</label><textarea id="tIn" maxlength="3000" placeholder="[excited] Every legend starts with a single step."></textarea><div class="row"><select class="sel" id="tVoice" style="width:auto;flex:1" aria-label="Voice">${voices.map(v=>`<option>${v}</option>`).join("")}</select>${langSel("tLang","","Any language")}${go}</div><small style="color:var(--mute)">ElevenLabs v3. Add emotions in brackets: [excited], [whispers], [laughs]. This replaces the clip's own sound.</small></div>`;
   else if(kind=="music")f.innerHTML=`<div class="tform"><label for="tIn">Music style</label><textarea id="tIn" maxlength="400" placeholder="Epic orchestral build with drums, hopeful ending"></textarea><div class="row">${go}</div><small style="color:var(--mute)">This replaces the clip's own sound.</small></div>`;
   else if(kind=="upscale")f.innerHTML=`<div class="tform"><p style="margin:0;color:var(--mute)">Makes a new copy at twice the size. The original stays.</p><div class="row">${go}</div></div>`;
   else f.innerHTML="";
@@ -451,7 +464,7 @@ function toolForm(kind,id){
 async function runTool(kind,id,btn){
   const body={id};
   const t=$("#tIn")?.value.trim()||"";
-  if(kind=="voice"){if(!t){toast("Type what the voice should say");return}body.text=t;body.voice=$("#tVoice").value}
+  if(kind=="voice"){if(!t){toast("Type what the voice should say");return}body.text=t;body.voice=$("#tVoice").value;body.language=$("#tLang").value}
   else if(t)body.prompt=t;
   btn.disabled=true;btn.textContent="Starting…";
   const {data,error,message}=await api(kind,body);
@@ -475,14 +488,23 @@ const TOOLSETS=[["Create",[
  ["Edit",[
   {id:"edit",name:"Edit image",desc:"Change outfit, background, anything, with words",icon:"🪄",c:["#1c2b22","#4f6e58"]},
   {id:"cutout",name:"Remove background",desc:"Clean cut-out with transparency",icon:"✂️",c:["#2a465b","#8fb9d6"]},
-  {id:"product",name:"Product ad",desc:"Studio shot of your product, optionally animated",icon:"🛍️",c:["#6b5ad6","#ffd6e8"]}]]];
+  {id:"product",name:"Product ad",desc:"Studio shot of your product, optionally animated",icon:"🛍️",c:["#6b5ad6","#ffd6e8"]}]],
+ ["Voice · ElevenLabs",[
+  {id:"speak",name:"Voiceover",desc:"Expressive v3 voices in Arabic, French, English and more",icon:"🎙️",c:["#1a0b3a","#7b4dff"]},
+  {id:"vchange",name:"Voice changer",desc:"Re-voice a recording or clip in another voice",icon:"🔁",c:["#0b1f3a","#2f7bd6"]},
+  {id:"clean",name:"Clean audio",desc:"Remove background noise and music, keep the voice",icon:"🎧",c:["#0b2a24","#2fa58a"]},
+  {id:"dub",name:"Dubbing",desc:"Translate a video into another language, same voice",icon:"🌍",c:["#3a250b","#d69a2f"]}]]];
 const myImgs=()=>mine.filter(m=>m.kind=="image"&&m.status=="done"&&m.video);
-const myVids=()=>mine.filter(m=>m.kind!="image"&&m.status=="done"&&m.video);
+const myVids=()=>mine.filter(m=>m.kind!="image"&&m.kind!="audio"&&m.status=="done"&&m.video);
+const myMedia=()=>mine.filter(m=>m.kind!="image"&&m.status=="done"&&m.video);
 function picker(key,label,kind="image"){
+  if(kind=="media"){const list=myMedia(),cur=tf[key];
+    return `<div><span class="lbl">${label}</span><div class="picker"><label>${cur&&cur.up?`<span>${esc(cur.name.slice(0,18))}</span>`:"Upload<br>video or audio"}<input type="file" accept="video/mp4,video/quicktime,video/webm,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/ogg,.mp3,.wav,.m4a,.mov" hidden data-upm="${key}"></label>${list.slice(0,24).map(m=>`<button type="button" class="${m.kind=="audio"?"apick":""}" data-pick="${key}" data-val="${m.id}" aria-pressed="${cur&&cur.id==m.id}" title="${esc(m.prompt)}">${m.kind=="audio"?"🎵":`<video src="${esc(m.video)}" muted preload="metadata"></video>`}</button>`).join("")}</div></div>`}
   const list=kind=="image"?myImgs():myVids(),cur=tf[key];
   return `<div><span class="lbl">${label}</span><div class="picker">${kind=="image"?`<label>${cur&&cur.up?`<img src="${esc(cur.preview)}" alt="">`:"Upload<br>picture"}<input type="file" accept="image/png,image/jpeg,image/webp" hidden data-up="${key}"></label>`:""}${list.slice(0,24).map(m=>`<button type="button" data-pick="${key}" data-val="${m.id}" aria-pressed="${cur&&cur.id==m.id}" title="${esc(m.prompt)}">${kind=="image"?`<img src="${esc(m.video)}" alt="">`:`<video src="${esc(m.video)}" muted preload="metadata"></video>`}</button>`).join("")}${!list.length&&kind!="image"?`<span style="color:var(--mute);font-size:14px">Make a video first.</span>`:""}</div></div>`;
 }
 const voiceSel=()=>`<div><label for="tfVoice">Voice</label><select class="sel" id="tfVoice">${voices.map(v=>`<option ${tf.voice==v?"selected":""}>${v}</option>`).join("")}</select></div>`;
+const voiceSelId=()=>`<div><label for="tfVoice">Voice</label><div class="vid-in"><select class="sel" id="tfVoice" style="flex:1">${voices.map(v=>`<option ${tf.voice==v?"selected":""}>${v}</option>`).join("")}</select><input class="sel" id="tfVid" maxlength="32" placeholder="or paste a voice ID" value="${esc(tf.vidv||"")}" aria-label="ElevenLabs voice ID (optional)"></div><small style="color:var(--mute)">Voice IDs from the ElevenLabs voice library may work. Your own cloned voices don't work through fal.ai.</small></div>`;
 function toolApp(id,preset={}){
   if(!live){toast("Sign in as the owner to use the tools");return}
   if(id=="t2v"){openStudio({mode:"video",img:null,imgUrl:""});return}
@@ -500,6 +522,10 @@ function drawTool(){
   if(tf.id=="faceswap")f=picker("img","Scene picture")+picker("face","Face photo")+txt("Extra direction (optional)","Keep the glasses");
   if(tf.id=="edit")f=picker("img","Picture to edit")+txt("What should change?","Change the jacket to red leather and make it night time",1500);
   if(tf.id=="cutout")f=picker("img","Picture");
+  if(tf.id=="speak")f=txt("What should the voice say? (up to 3,000 characters)","[excited] Did you know the brain uses 20% of your energy? [whispers] Even while you sleep.",3000)+voiceSelId()+`<div class="row" style="gap:12px"><div style="flex:1"><label for="tfLang">Language</label>${langSel("tfLang",tf.lang||"","Detect from text")}</div><div style="flex:1"><label for="tfStab">Delivery</label><select class="sel" id="tfStab"><option value="0" ${tf.stab=="0"?"selected":""}>Creative (most emotion)</option><option value="0.5" ${!tf.stab||tf.stab=="0.5"?"selected":""}>Natural</option><option value="1" ${tf.stab=="1"?"selected":""}>Robust (steady)</option></select></div></div><small style="color:var(--mute)">Emotions in brackets work: [excited], [whispers], [sad], [laughs], [sighs]. About $0.10 per 1,000 characters.</small>`;
+  if(tf.id=="vchange")f=picker("med","Recording or clip","media")+voiceSelId()+`<label class="tog"><input type="checkbox" id="tfDen" ${tf.den?"checked":""}> Also remove background noise</label><small style="color:var(--mute)">On a video, music and sound effects are removed and only the new voice is kept. About $0.30 per minute.</small>`;
+  if(tf.id=="clean")f=picker("med","Recording or clip","media")+`<small style="color:var(--mute)">Keeps the voice, removes noise, music and room sound. About $0.10 per minute.</small>`;
+  if(tf.id=="dub")f=picker("med","Video or audio to dub","media")+`<div class="row" style="gap:12px"><div style="flex:1"><label for="tfLang">Translate to</label>${langSel("tfLang",tf.lang||"ar")}</div><div style="flex:1"><label for="tfSrc">Spoken now in</label>${langSel("tfSrc",tf.src||"","Detect")}</div></div><small style="color:var(--mute)">Keeps each speaker's voice. About $0.60 per minute, rounded up. Takes a few minutes.</small>`;
   if(tf.id=="product")f=picker("img","Product photo")+txt("Scene (optional)","on wet black rocks by the ocean at sunset")+`<label class="tog"><input type="checkbox" id="tfAnim" ${tf.anim?"checked":""}> Also make a 5-second video ad (about $0.35 more)</label>`;
   $("#tbox").innerHTML=`<h3>${t.icon} ${t.name}</h3><p class="lead">${t.desc}</p>${f}<div class="mact"><button class="cta" id="tfGo">${tf.id=="i2v"?"Next":"Start"}</button><button class="btn2" data-tclose="1">Cancel</button></div>`;
 }
@@ -513,6 +539,7 @@ async function pictureVal(key){
 async function runApp(btn){
   tf.text=$("#tfText")?.value.trim()||"";if($("#tfVoice"))tf.voice=$("#tfVoice").value;tf.anim=$("#tfAnim")?.checked;
   const need=(k,m)=>{if(!tf[k]){toast(m);return false}return true};
+  if(["speak","vchange","clean","dub"].includes(tf.id))return runVoice(btn);
   if(tf.id=="lipsync"){if(!need("vid","Pick a clip")||!need("text","Type what they should say"))return}
   else if(!need("img","Choose a picture first"))return;
   if(tf.id=="faceswap"&&!need("face","Add the face photo"))return;
@@ -537,6 +564,31 @@ async function runApp(btn){
   toast(g.kind=="image"?"Working on your picture: about 15 seconds":"Started: this takes 1 to 4 minutes");poll();
 }
 const closeTool=()=>$("#tmodal").classList.remove("on");
+async function mediaVal(key){
+  const v=tf[key];if(!v)return "";if(v.id)return v.id;
+  toast("Uploading your file…");
+  const u=await api("import",{data:v.data,name:v.name,duration:v.dur||0,aspect_ratio:v.ar||"9:16",project_id:""});
+  if(u.error){toast(u.message||"Couldn't upload the file");return null}
+  const g=fromRow(u.data.generation);mine.unshift(g);v.id=g.id;return g.id;
+}
+async function runVoice(btn){
+  tf.vidv=$("#tfVid")?.value.trim()||"";tf.lang=$("#tfLang")?.value||"";tf.src=$("#tfSrc")?.value||"";tf.stab=$("#tfStab")?.value||"0.5";tf.den=$("#tfDen")?.checked;
+  const voice=tf.vidv||tf.voice;
+  if(tf.vidv&&!/^[A-Za-z0-9]{16,32}$/.test(tf.vidv)){toast("That voice ID doesn't look right");return}
+  if(tf.id=="speak"&&!tf.text){toast("Type what the voice should say");return}
+  if(tf.id!="speak"&&!tf.med){toast("Pick or upload a recording first");return}
+  btn.disabled=true;btn.textContent="Starting…";
+  let body;
+  if(tf.id=="speak")body={text:tf.text,voice,language:tf.lang,stability:+tf.stab};
+  else{const id=await mediaVal("med");if(!id){btn.disabled=false;btn.textContent="Start";return}
+    body={id};if(tf.id=="vchange"){body.voice=voice;body.denoise=!!tf.den}if(tf.id=="dub"){body.language=tf.lang;body.source=tf.src}}
+  const {data,error,message}=await api(tf.id,body);
+  btn.disabled=false;btn.textContent="Start";
+  if(error){toast(message||({network:"Can't reach the Mazk server",daily_cap:"Daily limit reached"}[error])||"Couldn't start that");return}
+  const g=fromRow(data.generation);mine.unshift(g);closeTool();view="mine";render();
+  if(g.status=="failed"){toast("fal.ai refused it: "+(g.err||"unknown error"));return}
+  toast({speak:"Making the voiceover: under a minute",vchange:"Changing the voice: about a minute",clean:"Cleaning the audio: about a minute",dub:"Dubbing: a few minutes"}[tf.id]);poll();
+}
 
 
 // ---------- Accounts (YouTube) ----------
@@ -644,6 +696,7 @@ function generate(){
 function persist(){save("favs",favs);if(live)return;save("mine",mine.map(m=>({...m,img:m.img&&m.img.length<400000?m.img:null})));save("favs",favs);save("projects",projects)}
 
 document.addEventListener("click",e=>{
+  if(e.target.closest(".card audio"))return;
   const t=e.target.closest("button,[data-open]");if(!t)return;const d=t.dataset;
   if(t.id=="signIn"){signingIn=true;modeBar();$("#pw")?.focus();return}
   if(t.id=="pwCancel"){signingIn=false;modeBar();return}
@@ -656,7 +709,8 @@ document.addEventListener("click",e=>{
   if(d.ytgo){ytUpload(d.ytgo,t);return}
   if(d.withimg){closeModal();toolApp(d.withimg,{img:{id:d.id}});return}
   if(d.lips){closeModal();toolApp("lipsync",{vid:{id:d.lips}});return}
-  if(d.pick){tf.text=$("#tfText")?.value||tf.text;tf[d.pick]={id:d.val};drawTool();return}
+  if(d.eltool){closeModal();toolApp(d.eltool,{med:{id:d.id}});return}
+  if(d.pick){tf.text=$("#tfText")?.value||tf.text;tf.vidv=$("#tfVid")?.value??tf.vidv;if($("#tfVoice"))tf.voice=$("#tfVoice").value;if($("#tfLang"))tf.lang=$("#tfLang").value;tf[d.pick]={id:d.val};drawTool();return}
   if(d.fx){tf.text=$("#tfText")?.value||tf.text;tf.fx=d.fx;drawTool();return}
   if(d.tclose){closeTool();return}
   if(t.id=="tfGo"){runApp(t);return}
@@ -699,6 +753,11 @@ document.addEventListener("submit",async e=>{if(e.target.id=="pwForm"){e.prevent
   else if(n){projects.push({id:"p"+Date.now(),name:n,created:Date.now()});persist();render()}}});
 $("#modal").addEventListener("click",e=>{if(e.target.id=="modal")closeModal()});
 $("#tmodal").addEventListener("click",e=>{if(e.target.id=="tmodal")closeTool()});
+document.addEventListener("change",e=>{const k=e.target.dataset?.upm;if(!k)return;const f=e.target.files[0];if(!f)return;if(f.size>40*1024*1024){toast("Files must be under 40 MB");return}
+  const url=URL.createObjectURL(f),isV=f.type.startsWith("video")||/\.(mov|mp4|webm)$/i.test(f.name),el=document.createElement(isV?"video":"audio");el.preload="metadata";
+  const done=()=>{const ar=isV&&el.videoWidth?(el.videoWidth>el.videoHeight*1.2?"16:9":el.videoHeight>el.videoWidth*1.2?"9:16":"1:1"):"9:16";URL.revokeObjectURL(url);
+    const r=new FileReader();r.onload=()=>{tf.text=$("#tfText")?.value||tf.text;if($("#tfLang"))tf.lang=$("#tfLang").value;tf[k]={up:1,data:r.result,name:f.name,dur:Math.round(el.duration)||0,ar};drawTool()};r.readAsDataURL(f)};
+  el.onloadedmetadata=done;el.onerror=done;el.src=url});
 document.addEventListener("change",e=>{const k=e.target.dataset?.up;if(!k)return;const f=e.target.files[0];if(!f)return;if(f.size>10*1024*1024){toast("Pictures must be under 10 MB");return}
   const r=new FileReader();r.onload=()=>{tf.text=$("#tfText")?.value||tf.text;tf[k]={up:1,data:r.result,preview:r.result};drawTool()};r.readAsDataURL(f)});
 $("#closeStudio").onclick=closeStudio;$("#scrim").onclick=closeStudio;$("#gen").onclick=generate;
