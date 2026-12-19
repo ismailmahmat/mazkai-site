@@ -6,7 +6,7 @@
 <title>Mazk Studio (demo)</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%230e1012%22/%3E%3Cpath fill=%22%23c8ff3d%22 fill-rule=%22evenodd%22 d=%22M8 42C8 29 22 23 35 27C42 29 46 33 50 33C54 33 58 29 65 27C78 23 92 29 92 42C92 58 80 69 67 69C58 69 54 60 50 60C46 60 42 69 33 69C20 69 8 58 8 42ZM21 45C21 39 26 36 32 36C38 36 42 40 42 45C42 50 37 53 32 53C26 53 21 50 21 45ZM60 36L78 45L60 54Z%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600&family=Cairo:wght@700;900&family=Amiri:wght@700&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a cinema tool at night, confident and quiet; the work glows, the chrome recedes.
    IDEA: a film studio's dailies wall: every tile is a looping shot, every shot can be remixed.
@@ -171,6 +171,14 @@ textarea{min-height:110px;resize:vertical}
 .aud audio{width:100%;height:36px}.mbox .aud{aspect-ratio:16/7}
 .picker .apick{font-size:28px;background:radial-gradient(120% 90% at 20% 0%,#3a1d6b,#0b0616 70%);color:#fff}
 .vid-in{display:flex;gap:8px;align-items:center}.vid-in input{flex:1}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink,#fff);color:var(--bg,#000);border-color:transparent}
+.seg button[data-seg=cap_style][aria-pressed=true]{background:#000;border:2px solid #fff}
+.capdemo{font:900 15px Archivo,sans-serif;letter-spacing:.02em;text-shadow:0 0 3px #000,0 0 3px #000}
+.wmprev{position:relative;aspect-ratio:9/16;width:160px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#2b3a55,#0e1320 60%,#3a2b1f);margin:0 auto}
+.wmprev img{position:absolute;width:42%;opacity:.85}
+.tcard.hero{grid-column:1/-1}
+.est{font-size:13px;color:var(--mute);padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
 .tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .tcard{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:0;overflow:hidden;text-align:left;display:grid}
 .tcard .art{height:110px;display:grid;place-items:center;font-size:40px;background:linear-gradient(135deg,var(--g1),var(--g2))}
@@ -295,9 +303,9 @@ let voices=["Rachel","Aria","Roger","George","Sarah","Brian"],effects=["Explosio
 const YT="https://api.mazkai.com/yt.php";
 let accts=[],acctReady=false,redirectUri="",acctStats={};
 let chats=[],chatId=load("chat",""),msgs=[],aiPollT=null,deep=false,tf=null;
-const KIND={video:"",image:"Image",extend:"Extended",upscale:"Upscaled",voice:"Voiceover",music:"Music",avatar:"Talking photo",lipsync:"Lipsync",audio:"Audio",dub:"Dubbed",clean:"Clean audio",voicechg:"New voice"};
+const KIND={short:"Short",captioned:"Captions",marked:"Watermarked",video:"",image:"Image",extend:"Extended",upscale:"Upscaled",voice:"Voiceover",music:"Music",avatar:"Talking photo",lipsync:"Lipsync",audio:"Audio",dub:"Dubbed",clean:"Clean audio",voicechg:"New voice"};
 const LANGN={en:"English",ar:"Arabic",fr:"French",es:"Spanish",de:"German",it:"Italian",pt:"Portuguese",tr:"Turkish",hi:"Hindi",ur:"Urdu",id:"Indonesian",ja:"Japanese",ko:"Korean",zh:"Chinese",ru:"Russian",nl:"Dutch",pl:"Polish",sv:"Swedish"};
-let langs=Object.keys(LANGN);
+let langs=Object.keys(LANGN),brand=null;
 const langSel=(id,cur,auto)=>`<select class="sel" id="${id}" aria-label="Language">${auto?`<option value="">${auto}</option>`:""}${langs.map(l=>`<option value="${l}" ${cur==l?"selected":""}>${LANGN[l]||l}</option>`).join("")}</select>`;
 // Rough fal.ai prices in US dollars, shown next to each button.
 const USD={cine:.24,swift:.07,toon:.07};
@@ -321,7 +329,7 @@ function modeBar(){
 }
 async function loadLive(){
   const {data,error}=await api("me");if(error){if(live)toast("Couldn't load your shots. Refresh to try again.");return}
-  credits=data.credits;mine=data.generations.map(fromRow);projects=data.projects;if(data.voices)voices=data.voices;if(data.effects)effects=data.effects;if(data.langs)langs=data.langs;aiReady=data.ai_ready!==false;
+  credits=data.credits;mine=data.generations.map(fromRow);projects=data.projects;if(data.voices)voices=data.voices;if(data.effects)effects=data.effects;if(data.langs)langs=data.langs;brand=data.brand||null;aiReady=data.ai_ready!==false;
   render();poll();
   if(!data.fal_ready)toast("Add your fal.ai key on Hostinger to switch on real videos");
 }
@@ -391,7 +399,7 @@ function render(){
     (cat=="All"&&!q?`<div class="hero">${shot({...hero,ar:null},"height:100%;aspect-ratio:auto")}<div class="cap"><h2>Bring your stories to life</h2><p>Direct every shot: 32 camera moves, 10 colour grades, start frames and projects that hold whole scenes together.</p><button class="cta" data-studio="1">Start creating</button><button class="ghost" data-remix="${hero.id}">Remix this shot</button></div></div>`:"")+
     `<p class="label">Community feed below is sample content.</p>`+(list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>No shots match</h3>Try another style or clear the search.</div>`);
   }else if(view=="tools"){
-    h=`<div class="top"><h1>Tools</h1></div>`+TOOLSETS.map(([sec,list])=>`<h2 class="tsec">${sec}</h2><div class="tcards">${list.map(t=>`<button class="tcard" data-toolapp="${t.id}" style="--g1:${t.c[0]};--g2:${t.c[1]}"><div class="art" aria-hidden="true">${t.icon}</div><b>${t.name}</b><span>${t.desc}</span></button>`).join("")}</div>`).join("");
+    h=`<div class="top"><h1>Tools</h1></div>`+TOOLSETS.map(([sec,list])=>`<h2 class="tsec">${sec}</h2><div class="tcards">${list.map(t=>`<button class="tcard${t.hero?" hero":""}" data-toolapp="${t.id}" style="--g1:${t.c[0]};--g2:${t.c[1]}"><div class="art" aria-hidden="true">${t.icon}</div><b>${t.name}</b><span>${t.desc}</span></button>`).join("")}</div>`).join("");
   }else if(view=="accounts"){
     h=accountsView();
   }else if(view=="ai"){
@@ -445,6 +453,8 @@ function toolsFor(o){
     <button class="tbtn" data-tool="voice" data-id="${o.id}">Voiceover<small>about $0.01–0.05</small></button>
     <button class="tbtn" data-tool="music" data-id="${o.id}">Add music<small>about $0.20</small></button>
     <button class="tbtn" data-lips="${o.id}">Lipsync<small>New words, matching lips</small></button>
+    <button class="tbtn" data-vtool="caption" data-id="${o.id}">Captions<small>Word-by-word subtitles</small></button>
+    <button class="tbtn" data-vtool="wmark" data-id="${o.id}">Watermark<small>Your name or logo</small></button>
     <button class="tbtn" data-eltool="vchange" data-id="${o.id}">Voice changer<small>Swap the speaker's voice</small></button>
     <button class="tbtn" data-eltool="clean" data-id="${o.id}">Clean audio<small>Remove background noise</small></button>
     <button class="tbtn" data-eltool="dub" data-id="${o.id}">Dub<small>Translate to another language</small></button>
@@ -476,7 +486,13 @@ async function runTool(kind,id,btn){
 }
 
 // ---------- Tools (Higgsfield-style apps) ----------
-const TOOLSETS=[["Create",[
+const CAPS={bold:["Bold yellow","#ffd400"],pop:["Purple pop","#b06bff"],green:["Green","#3ddc84"],clean:["Clean white","#fff"]};
+const LOOKS={swift:["Realistic",0.35],toon:["Cartoon",0.35],cine:["Cinematic",1.2]};
+const TOOLSETS=[
+ ["Make a Short",[
+  {id:"short",name:"One-click Short",desc:"Type a topic: script, voiceover, shots, captions and your watermark, joined into one video",icon:"⚡",c:["#ff3d6e","#ffb347"],hero:1},
+  {id:"caption",name:"Auto captions",desc:"Big word-by-word subtitles burned into any video",icon:"💬",c:["#101820","#f2c14e"]},
+  {id:"wmark",name:"Watermark",desc:"Your name or logo on every video",icon:"✒️",c:["#1d1b3a","#8f7bff"]}]],["Create",[
   {id:"t2v",name:"Text to video",desc:"Describe a shot and render it",icon:"🎬",c:["#1c3a2a","#4f7a3a"]},
   {id:"t2i",name:"Text to image",desc:"Make a still in any style",icon:"🖼️",c:["#2b1640","#e8743b"]},
   {id:"i2v",name:"Image to video",desc:"Bring any picture to life",icon:"✨",c:["#0b2a33","#1c6f7a"]},
@@ -526,8 +542,67 @@ function drawTool(){
   if(tf.id=="vchange")f=picker("med","Recording or clip","media")+voiceSelId()+`<label class="tog"><input type="checkbox" id="tfDen" ${tf.den?"checked":""}> Also remove background noise</label><small style="color:var(--mute)">On a video (5 seconds or longer), music and sound effects are removed and only the new voice is kept. About $0.30 per minute.</small>`;
   if(tf.id=="clean")f=picker("med","Recording or clip","media")+`<small style="color:var(--mute)">Keeps the voice, removes noise, music and room sound. Needs at least 5 seconds. About $0.10 per minute.</small>`;
   if(tf.id=="dub")f=picker("med","Video or audio to dub","media")+`<div class="row" style="gap:12px"><div style="flex:1"><label for="tfLang">Translate to</label>${langSel("tfLang",tf.lang||"ar")}</div><div style="flex:1"><label for="tfSrc">Spoken now in</label>${langSel("tfSrc",tf.src||"","Detect")}</div></div><small style="color:var(--mute)">Keeps each speaker's voice. About $0.60 per minute, rounded up. Takes a few minutes.</small>`;
+  const seg=(key,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-seg="${key}" data-v="${v}" aria-pressed="${String(cur)==String(v)}">${l}</button>`).join("")}</div>`;
+  const capOpts=()=>`<div><span class="lbl">Caption look</span>${seg("cap_style",Object.entries(CAPS).map(([k,[n,c]])=>[k,`<span class="capdemo" style="color:${c}">${n}</span>`]),tf.cap_style||"bold")}</div><div class="row" style="gap:12px"><div style="flex:1"><span class="lbl">Where</span>${seg("cap_pos",[["bottom","Low"],["center","Middle"],["top","Top"]],tf.cap_pos||"bottom")}</div><div style="flex:1"><span class="lbl">Words at a time</span>${seg("cap_words",[[1,"1"],[2,"2"],[3,"3"],[4,"4"]],tf.cap_words||3)}</div></div>`;
+  const wmRow=()=>brand?`<div class="row" style="gap:12px;align-items:center"><img src="${esc(brand)}" alt="Your watermark" style="height:34px;max-width:140px;object-fit:contain;background:#222;border-radius:6px;padding:4px"><div style="flex:1">${seg("wm_pos",[["br","↘ Bottom right"],["bl","↙ Bottom left"],["tr","↗ Top right"],["tl","↖ Top left"]],tf.wm_pos||"br")}</div></div>`:`<small style="color:var(--mute)">No watermark yet. <button type="button" class="btn2" style="min-height:30px" data-toolapp="wmark">Make one</button></small>`;
+  if(tf.id=="short"){const n=Math.ceil((tf.secs||30)/5),cost=(n*LOOKS[tf.look||"swift"][1]+0.1).toFixed(2);
+    f=txt("What's the Short about?","5 facts about the pyramids that most people get wrong",1500)+
+    `<div class="row" style="gap:12px"><div style="flex:1"><label for="tfLang">Language</label>${langSel("tfLang",tf.lang||"en")}</div><div style="flex:1"><span class="lbl">Length</span>${seg("secs",[[15,"15s"],[20,"20s"],[30,"30s"],[45,"45s"],[60,"60s"]],tf.secs||30)}</div></div>`+
+    `<div class="row" style="gap:12px"><div style="flex:1"><span class="lbl">Look</span>${seg("look",Object.entries(LOOKS).map(([k,[l]])=>[k,l]),tf.look||"swift")}</div><div><span class="lbl">Shape</span>${seg("ar",[["9:16","9:16"],["16:9","16:9"],["1:1","1:1"]],tf.ar||"9:16")}</div></div>`+
+    `<div><label for="tfStyle">Visual style (optional)</label><input class="sel" id="tfStyle" maxlength="300" value="${esc(tf.style||"")}" placeholder="ancient Egypt, golden hour, documentary feel"></div>`+voiceSelId()+
+    `<label class="tog"><input type="checkbox" id="tfCap" ${tf.cap!==false?"checked":""}> Burn in captions</label>${tf.cap!==false?capOpts():""}`+
+    `<label class="tog"><input type="checkbox" id="tfWm" ${tf.wm!==false&&brand?"checked":""} ${brand?"":"disabled"}> Add my watermark</label>${wmRow()}`+
+    `<div class="est">${n} shots of 5 seconds. Estimated cost about <b>$${cost}</b> on fal.ai. Takes about 3 to 8 minutes. Claude writes the script first (a few seconds).</div>`}
+  if(tf.id=="caption")f=picker("vid","Video with speech","video")+`<div><label for="tfLang">Spoken language</label>${langSel("tfLang",tf.lang||"en")}</div>`+capOpts()+`<small style="color:var(--mute)">About $0.03 per minute.</small>`;
+  if(tf.id=="wmark"){const fonts=["Cairo","Amiri","Reem Kufi","Archivo","Inter"];
+    f=`<div><label for="tfWmText">Text</label><input class="sel" id="tfWmText" dir="auto" maxlength="40" value="${esc(tf.wmtext||"")}" placeholder="@yourchannel"></div>`+
+    `<div><span class="lbl">Font</span>${seg("wmfont",fonts.map(x=>[x,`<span style="font-family:'${x}'">${x}</span>`]),tf.wmfont||"Cairo")}</div>`+
+    `<div class="picker"><label>${tf.logo?"Logo ✓":"Or upload<br>a logo (PNG)"}<input type="file" accept="image/png,image/webp,image/jpeg" hidden id="tfLogo"></label>${tf.logo?`<button type="button" class="btn2" data-rmlogo="1" style="min-height:30px;align-self:center">Use text instead</button>`:""}</div>`+
+    `<div class="wmprev" id="wmPrev">${brand&&!tf.wmtext&&!tf.logo?`<img src="${esc(brand)}" alt="" style="${wmSpot()}">`:""}</div>`+
+    `<div class="mact" style="margin:0"><button type="button" class="btn2" id="wmSave">Save as my watermark</button>${brand?`<button type="button" class="btn2" data-wmdel="1">Remove</button>`:""}</div>`+
+    `<hr style="border:0;border-top:1px solid var(--line);width:100%">`+picker("vid","Put it on a video (optional)","video")+(brand?wmRow():"")+`<small style="color:var(--mute)">Your watermark is also used by One-click Short. About $0.02 a video.</small>`}
   if(tf.id=="product")f=picker("img","Product photo")+txt("Scene (optional)","on wet black rocks by the ocean at sunset")+`<label class="tog"><input type="checkbox" id="tfAnim" ${tf.anim?"checked":""}> Also make a 5-second video ad (about $0.35 more)</label>`;
-  $("#tbox").innerHTML=`<h3>${t.icon} ${t.name}</h3><p class="lead">${t.desc}</p>${f}<div class="mact"><button class="cta" id="tfGo">${tf.id=="i2v"?"Next":"Start"}</button><button class="btn2" data-tclose="1">Cancel</button></div>`;
+  $("#tbox").innerHTML=`<h3>${t.icon} ${t.name}</h3><p class="lead">${t.desc}</p>${f}<div class="mact"><button class="cta" id="tfGo">${tf.id=="i2v"?"Next":tf.id=="short"?"Make my Short":tf.id=="wmark"?"Apply to video":"Start"}</button><button class="btn2" data-tclose="1">Cancel</button></div>`;
+  if(tf.id=="wmark")wmPreview();
+}
+function grabF(){const g=(id)=>document.getElementById(id);
+  if(g("tfText"))tf.text=g("tfText").value;if(g("tfLang"))tf.lang=g("tfLang").value;if(g("tfStyle"))tf.style=g("tfStyle").value;
+  if(g("tfVoice"))tf.voice=g("tfVoice").value;if(g("tfVid"))tf.vidv=g("tfVid").value.trim();if(g("tfCap"))tf.cap=g("tfCap").checked;if(g("tfWm"))tf.wm=g("tfWm").checked;if(g("tfWmText"))tf.wmtext=g("tfWmText").value}
+let wmImg=null;
+async function wmCanvas(){
+  if(tf.logo){const im=new Image();im.src=tf.logo;await im.decode();const w=Math.min(1200,im.naturalWidth),h=Math.round(im.naturalHeight*w/im.naturalWidth);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);return c}
+  const t=(tf.wmtext||"").trim();if(!t)return null;const font=tf.wmfont||"Cairo";
+  try{await document.fonts.load(`900 140px "${font}"`,t)}catch(e){}
+  const rtl=/[\u0590-\u08ff]/.test(t);const c=document.createElement("canvas"),x=c.getContext("2d");x.font=`900 140px "${font}"`;const m=x.measureText(t);
+  c.width=Math.ceil(m.width)+40;c.height=200;const y=c.getContext("2d");y.font=`900 140px "${font}"`;y.textBaseline="middle";y.fillStyle="#fff";if(rtl){y.direction="rtl";y.textAlign="right";y.fillText(t,c.width-20,104)}else y.fillText(t,20,104);return c}
+async function wmPreview(){const box=$("#wmPrev");if(!box||(!tf.wmtext&&!tf.logo))return;const c=await wmCanvas();if(!c)return;wmImg=c.toDataURL("image/png");
+  box.innerHTML=`<img src="${wmImg}" alt="Watermark preview" style="${wmSpot()}">`}
+function wmSpot(){const pos=tf.wm_pos||"br";return (pos.includes("l")?"left:4%;":"right:4%;")+(pos[0]=="t"?"top:8%":"bottom:8%")}
+async function saveBrand(){grabF();const c=await wmCanvas();if(!c){toast("Type your name or upload a logo first");return false}
+  const r=await api("brand_set",{data:c.toDataURL("image/png")});if(r.error){toast(r.message||"Couldn't save the watermark");return false}
+  brand=r.data.brand;tf.wmtext="";tf.logo=null;toast("Watermark saved");drawTool();return true}
+async function runShortish(btn){
+  grabF();
+  if(tf.id=="short"){if(!tf.text){toast("Type what the Short is about");return}
+    const voice=tf.vidv||tf.voice;btn.disabled=true;btn.textContent="Claude is writing the script…";
+    const body={topic:tf.text,language:tf.lang||"en",seconds:tf.secs||30,model:tf.look||"swift",aspect_ratio:tf.ar||"9:16",style:tf.style||"",voice,
+      captions:tf.cap!==false,cap_style:tf.cap_style||"bold",cap_pos:tf.cap_pos||"bottom",cap_words:tf.cap_words||3,watermark:!!brand&&tf.wm!==false,wm_pos:tf.wm_pos||"br"};
+    const {data,error,message}=await api("short",body);btn.disabled=false;btn.textContent="Make my Short";
+    if(error){toast(message||"Couldn't start the Short");return}
+    const g=fromRow(data.generation);mine.unshift(g);closeTool();view="mine";render();
+    if(g.status=="failed"){toast("fal.ai refused it: "+(g.err||"unknown error"));return}
+    toast("Script written. Making the voiceover and shots: 3 to 8 minutes");poll();return}
+  if(tf.id=="wmark"&&(tf.wmtext||tf.logo)){if(!await saveBrand())return}
+  if(!tf.vid){if(tf.id=="wmark"){if(brand)toast("Pick a video to put it on");return}toast("Pick a video first");return}
+  if(tf.id=="wmark"&&!brand){toast("Make your watermark first");return}
+  btn.disabled=true;btn.textContent="Starting…";
+  const vid=tf.vid.id;
+  const body=tf.id=="caption"?{id:vid,language:tf.lang||"en",cap_style:tf.cap_style||"bold",cap_pos:tf.cap_pos||"bottom",cap_words:tf.cap_words||3}:{id:vid,wm_pos:tf.wm_pos||"br"};
+  const {data,error,message}=await api(tf.id=="caption"?"caption":"watermark",body);btn.disabled=false;btn.textContent="Start";
+  if(error){toast(message||"Couldn't start that");return}
+  const g=fromRow(data.generation);mine.unshift(g);closeTool();view="mine";render();
+  if(g.status=="failed"){toast("fal.ai refused it: "+(g.err||"unknown error"));return}
+  toast(tf.id=="caption"?"Adding captions: about a minute":"Adding your watermark: about a minute");poll();
 }
 async function pictureVal(key){
   const v=tf[key];if(!v)return "";
@@ -540,6 +615,7 @@ async function runApp(btn){
   tf.text=$("#tfText")?.value.trim()||"";if($("#tfVoice"))tf.voice=$("#tfVoice").value;tf.anim=$("#tfAnim")?.checked;
   const need=(k,m)=>{if(!tf[k]){toast(m);return false}return true};
   if(["speak","vchange","clean","dub"].includes(tf.id))return runVoice(btn);
+  if(["short","caption","wmark"].includes(tf.id))return runShortish(btn);
   if(tf.id=="lipsync"){if(!need("vid","Pick a clip")||!need("text","Type what they should say"))return}
   else if(!need("img","Choose a picture first"))return;
   if(tf.id=="faceswap"&&!need("face","Add the face photo"))return;
@@ -710,10 +786,15 @@ document.addEventListener("click",e=>{
   if(d.withimg){closeModal();toolApp(d.withimg,{img:{id:d.id}});return}
   if(d.lips){closeModal();toolApp("lipsync",{vid:{id:d.lips}});return}
   if(d.eltool){closeModal();toolApp(d.eltool,{med:{id:d.id}});return}
-  if(d.pick){tf.text=$("#tfText")?.value||tf.text;tf.vidv=$("#tfVid")?.value??tf.vidv;if($("#tfVoice"))tf.voice=$("#tfVoice").value;if($("#tfLang"))tf.lang=$("#tfLang").value;tf[d.pick]={id:d.val};drawTool();return}
+  if(d.seg){grabF();let v=d.v;if(/^\d+$/.test(v))v=+v;tf[d.seg]=v;drawTool();return}
+  if(d.rmlogo){grabF();tf.logo=null;drawTool();return}
+  if(d.wmdel){api("brand_del",{}).then(r=>{if(!r.error){brand=null;toast("Watermark removed");drawTool()}});return}
+  if(d.vtool){closeModal();toolApp(d.vtool,{vid:{id:d.id}});return}
+  if(d.pick){grabF();tf.text=$("#tfText")?.value||tf.text;tf.vidv=$("#tfVid")?.value??tf.vidv;if($("#tfVoice"))tf.voice=$("#tfVoice").value;if($("#tfLang"))tf.lang=$("#tfLang").value;tf[d.pick]={id:d.val};drawTool();return}
   if(d.fx){tf.text=$("#tfText")?.value||tf.text;tf.fx=d.fx;drawTool();return}
   if(d.tclose){closeTool();return}
   if(t.id=="tfGo"){runApp(t);return}
+  if(t.id=="wmSave"){saveBrand();return}
   if(d.newchat){chatId="";save("chat","");msgs=[];clearTimeout(aiPollT);render();$("#aiText")?.focus();return}
   if(d.chat){loadChat(d.chat);return}
   if(d.delchat){if(!confirm("Delete this chat?"))return;api("chat_del",{chat_id:d.delchat}).then(()=>{chats=chats.filter(c=>c.id!=d.delchat);chatId="";save("chat","");msgs=[];render()});return}
@@ -753,6 +834,10 @@ document.addEventListener("submit",async e=>{if(e.target.id=="pwForm"){e.prevent
   else if(n){projects.push({id:"p"+Date.now(),name:n,created:Date.now()});persist();render()}}});
 $("#modal").addEventListener("click",e=>{if(e.target.id=="modal")closeModal()});
 $("#tmodal").addEventListener("click",e=>{if(e.target.id=="tmodal")closeTool()});
+document.addEventListener("change",e=>{
+  if(e.target.id=="tfLogo"){const f=e.target.files[0];if(!f)return;if(f.size>3*1024*1024){toast("Logos must be under 3 MB");return}const r=new FileReader();r.onload=()=>{grabF();tf.logo=r.result;drawTool()};r.readAsDataURL(f);return}
+  if(e.target.id=="tfCap"||e.target.id=="tfWm"){grabF();drawTool();return}});
+document.addEventListener("input",e=>{if(e.target.id=="tfWmText"){tf.wmtext=e.target.value;clearTimeout(window._wmT);window._wmT=setTimeout(wmPreview,250)}});
 document.addEventListener("change",e=>{const k=e.target.dataset?.upm;if(!k)return;const f=e.target.files[0];if(!f)return;if(f.size>40*1024*1024){toast("Files must be under 40 MB");return}
   const url=URL.createObjectURL(f),isV=f.type.startsWith("video")||/\.(mov|mp4|webm)$/i.test(f.name),el=document.createElement(isV?"video":"audio");el.preload="metadata";
   const done=()=>{const ar=isV&&el.videoWidth?(el.videoWidth>el.videoHeight*1.2?"16:9":el.videoHeight>el.videoWidth*1.2?"9:16":"1:1"):"9:16";URL.revokeObjectURL(url);
